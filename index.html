@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preparação Novos BYD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f5f9;--panel:#fff;--soft:#eef1f6;--ink:#0d1726;--mut:#64748b;--line:#e3e8f0;--accent:#0a84ff;--sombra:0 1px 2px #0d172610,0 12px 32px #0d172612;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#080d15;--panel:#111a27;--soft:#1a2536;--ink:#e8eef7;--mut:#93a3b8;--line:#223047;--accent:#3d9bff}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px "Manrope",system-ui,sans-serif}
+header{background:linear-gradient(135deg,#06101f,#0b3a75 60%,#0a84ff);color:#fff;text-align:center;padding:calc(26px + env(safe-area-inset-top,0px)) 12px 56px}
+h1{margin:0;font-size:clamp(22px,5vw,38px);font-weight:800;letter-spacing:-.02em}
+header p{margin:4px 0 16px;opacity:.8;font-size:14px}
+.topo-botoes,.modos,.tipos{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button,input,select{font-family:inherit;font-size:14px;font-weight:600;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px}
+input,select{font-size:16px;width:100%}button{cursor:pointer}
+header button{background:#ffffff1f;border-color:#ffffff40;color:#fff;border-radius:99px}header button.on{background:#fff;color:#0b3a75}
+button.on,button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:1150px;margin:-34px auto 0;padding:0 12px 30px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.painel{background:var(--panel);border-radius:22px;padding:18px;box-shadow:var(--sombra)}
+h2{font-size:17px;margin:0 0 12px;text-align:center}h3{font-size:19px;margin:0}
+.plh-resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin:12px 0}
+.plh-chip{background:var(--soft);border-radius:16px;padding:12px;text-align:center;border-bottom:4px solid var(--c)}
+.plh-chip b{display:block;font-size:28px;font-weight:800;color:var(--c)}.plh-chip span{font-size:11px;color:var(--mut);text-transform:uppercase}
+.busca{display:flex;gap:8px;max-width:520px;margin:10px auto 0}.busca input{text-transform:uppercase;text-align:center;letter-spacing:.12em}
+.item{background:var(--soft);border-radius:14px;padding:10px 14px;margin-top:8px;font-size:14px}
+.cal-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cal-header h3::first-letter{text-transform:uppercase}
+.plh-nav{display:flex;align-items:center;gap:12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal-dia-semana{text-align:center;color:var(--mut);font-size:12px}
+.cal-btn-dia{aspect-ratio:1;min-width:0;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px}
+.cal-tem-dados{border-color:var(--accent);color:var(--accent)}.cal-vazio{opacity:.45}
+.cal-qtd-carros{font-size:10px;border-radius:99px;padding:1px 5px;color:#fff}.plh-ok{background:#16a34a}.plh-pend{background:#d97706}.plh-re{font-size:10px;color:#8b5cf6}
+.plh-legenda{font-size:12px;color:var(--mut);margin-top:10px;text-align:center}
+.cal-msg{text-align:center;padding:30px 10px;color:var(--mut)}
+.plh-barra{display:flex;height:8px;border-radius:9px;overflow:hidden;background:var(--soft);margin-bottom:12px}
+.pl-wrap{overflow-x:auto}.pl-tab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:14px;text-align:center}
+.pl-tab th{font-size:11px;color:var(--mut);text-transform:uppercase;padding:4px}
+.pl-tab td{background:var(--soft);padding:12px 8px;font-weight:600;text-transform:uppercase}
+.pl-tab tr.ok td{background:#16a34a24}.pl-tab tr.sub td{background:#d9770626}.pl-tab td.red{background:#e11d48;color:#fff}
+.pl-selo{display:inline-block;background:#64748b;color:#fff;font-size:11px;border-radius:99px;padding:3px 9px;margin:1px}.pl-selo.ok{background:#16a34a}.pl-selo.sub{background:#d97706}.pl-selo.re{background:#7c3aed}
+dialog{width:min(760px,100% - 16px);max-height:90vh;border:0;border-radius:22px;background:var(--panel);color:var(--ink);padding:16px}dialog::backdrop{background:#000a}
+.linha{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;background:var(--soft);border-radius:16px;padding:10px;margin-top:10px}
+.rodape{position:sticky;bottom:-16px;background:var(--panel);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:700px){main{padding:0 8px 20px}.painel{padding:14px 10px}.topo-botoes button{flex:1;padding:8px 4px}
+.pl-tab,.pl-tab tbody{display:block}.pl-tab thead{display:none}
+.pl-tab tr{display:grid;grid-template-columns:1fr 1fr;border-radius:16px;overflow:hidden;margin-bottom:10px;background:var(--soft);text-align:left}
+.pl-tab td{display:block;padding:7px 10px;min-width:0;overflow-wrap:anywhere}.pl-tab td::before{content:attr(data-l);display:block;font-size:10px;opacity:.6}
+.pl-tab td:empty{display:none}.pl-tab td.largo{grid-column:1/-1}}
+.painel{border:1px solid var(--line)}button{transition:.15s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.5}
+.modos{background:var(--soft);padding:5px;border-radius:16px;width:max-content;margin:auto}.modos button{min-width:140px;border:0}.modos button.on{background:var(--accent)}
+textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--accent);background:var(--soft);color:var(--ink);padding:10px;font:13px monospace}
+.imp{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:8px 0}.imp input{width:auto;min-height:0}
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:6px}.comp>h3{text-align:center;font-size:15px;padding:8px;border-radius:12px;background:var(--accent);color:#fff}
+.cel{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13px;border-left:5px solid var(--c,#94a3b8);overflow-wrap:anywhere;min-width:0}.cel b{display:block;font-size:14px}
+@media(max-width:700px){.comp{gap:4px}.cel{padding:8px;font-size:11px}.cel b{font-size:12px}.modos button{min-width:0;flex:1}.modos{width:100%}}
+.print{overflow:auto;border-radius:10px;background:#fff;cursor:zoom-in}
+.lados{display:flex;gap:10px;align-items:flex-start;width:max-content;background:#0d1726}.print table{background:#fff;border-collapse:collapse;font-size:12px;color:#0d1726;text-transform:uppercase;font-weight:600;text-align:center;white-space:nowrap}
+.print th{background:#1d4ed8;color:#fff;border:1px solid #1e3a8a;padding:7px 6px}.print td{border:1px solid #94a3b8;height:30px;padding:3px 7px;background:#fff}
+.print tr.ok td{background:#dcfce7}.print tr.nao td{background:#ffe4e6}.print tr.sub td{background:#fef3c7}.print tr.fora td{background:#e2e8f0}.print tr.extra td{background:#e0f2fe}
+.print .corte,.print tr td.corte{background:#0d1726;border:0;padding:0;min-width:10px}
+.pl-tab tr.teste td,.print tr.teste td{background:#fde047;color:#111}.pl-tab tr.show td,.print tr.show td{background:#93c5fd;color:#111}
+.pl-tab tr.nao td,.print tr.nao td{background:#f87171;color:#111}.pl-selo.nao{background:#991b1b}
+.pl-tab tr.re td,.print tr.re td{background:#c4b5fd;color:#2e1065;font-weight:800}
+.copia{min-height:0;padding:3px 8px;font-size:11px;background:#0a84ff;border:0;color:#fff;white-space:nowrap}
+.pl-tab tr.adi td{background:#99f6e4;color:#134e4a}.pl-selo.adi{background:#0d9488}
+</style>
+</head>
+<body>
+<header>
+  <h1>Preparação Novos BYD</h1><p id="hojeTxt"></p>
+  <nav class="topo-botoes">
+    <button id="bHoje">Hoje</button><button id="bCal">📅 Calendário</button>
+  </nav>
+</header>
+<main>
+  <section class="painel" id="plhConteudo"></section>
+  <section class="painel"><h2 id="mesTit">No mês</h2><div class="plh-resumo" id="mesNums"></div></section>
+  <section class="painel"><h2>🔎 Pesquisar carro</h2>
+    <div class="tipos" id="tipos"><button data-t="novo" class="on">Novo</button><button data-t="teste">Test drive</button><button data-t="show">Showroom</button></div>
+    <div class="busca"><input id="q" maxlength="5" autocomplete="off"></div>
+    <div id="achados"></div>
+  </section>
+</main>
+<script>
+  const DB = "https://controle-de-lavagens-78b2e-default-rtdb.firebaseio.com";
+  const FUSO = "America/Fortaleza";
+  const HORA_VIRADA = 24;
+
+  let planilhasPorDia = {};
+  let bruto = null;
+  let carregando = true;
+
+  function diaCalendario() {
+    const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: FUSO, year: "numeric", month: "2-digit", day: "2-digit" })
+      .formatToParts(new Date()).map((x) => [x.type, x.value]));
+    return p.year + "-" + p.month + "-" + p.day;
+  }
+  function iso(d) {
+    const mes = String(d.getMonth() + 1).padStart(2, "0");
+    const dia = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + mes + "-" + dia;
+  }
+  function partesNoFuso(ms) {
+    const f = new Intl.DateTimeFormat("en-CA", {
+      timeZone: FUSO,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      hour12: false
+    });
+    const p = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+    return { dia: p.year + "-" + p.month + "-" + p.day, hora: Number(p.hour) % 24 };
+  }
+  function tsEmMs(ts) {
+    const n = Number(ts);
+    if (!Number.isFinite(n) || n <= 0) return null;
+    if (n < 1e12) return n * 1000;
+    return n;
+  }
+  function diaOperacionalDe(ts) {
+    const ms = tsEmMs(ts);
+    if (ms === null) return null;
+    const { dia, hora } = partesNoFuso(ms);
+    if (hora < HORA_VIRADA) return dia;
+    const [a, m, d] = dia.split("-").map(Number);
+    return iso(new Date(a, m - 1, d + 1));
+  }
+  function hojeOperacional() {
+    return diaOperacionalDe(Date.now());
+  }
+  function baseOperacional() {
+    const [a, m, d] = hojeOperacional().split("-").map(Number);
+    return new Date(a, m - 1, d);
+  }
+  function fmtDataLonga(dia) {
+    const [a, m, d] = dia.split("-").map(Number);
+    return new Date(a, m - 1, d).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  }
+  function escapar(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  async function buscar(caminho) {
+    const url = DB + "/" + caminho + ".json?_=" + Date.now();
+    let resposta;
+    try {
+      resposta = await fetch(url, { cache: "no-store" });
+    } catch (e) {
+      throw new Error("Sem conexão com o banco de dados. Verifique a internet.");
+    }
+    if (resposta.status === 401 || resposta.status === 403) {
+      throw new Error("O banco recusou a leitura. Confira as regras do Firebase.");
+    }
+    if (!resposta.ok) throw new Error("Erro do banco de dados (" + resposta.status + ").");
+    return (await resposta.json()) || {};
+  }
+  function reindexar(origem) {
+    const saida = {};
+    if (!origem || typeof origem !== "object") return saida;
+    for (const [diaGravado, regs] of Object.entries(origem)) {
+      if (!regs || typeof regs !== "object") continue;
+      for (const [id, r] of Object.entries(regs)) {
+        const diaCalculado = r && r.ts ? diaOperacionalDe(r.ts) : null;
+        const dia = diaCalculado || diaGravado;
+        if (!saida[dia]) saida[dia] = {};
+        saida[dia][id] = r;
+      }
+    }
+    return saida;
+  }
+  function bate(a, b) {
+    a = String(a || "").replace(/\D/g, "");
+    b = String(b || "").replace(/\D/g, "");
+    const n = Math.min(5, a.length, b.length);
+    return n >= 4 && a.slice(-n) === b.slice(-n);
+  }
+  const chassi = (v) => String(v || "").toUpperCase().replace(/O/g, "0").trim();
+  const semSep = (v) => chassi(v).replace(/[\s-]/g, "");
+  const ehPlaca = (v) => /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(String(v || "").toUpperCase().replace(/[\s-]/g, ""));
+  // placa só casa com a mesma placa; o final do chassi nunca casa com uma placa
+  const mesmoCarro = (a, b) => ehPlaca(a) || ehPlaca(b) ? semSep(a) === semSep(b) : bate(chassi(a), chassi(b));
+  const delta = (x, dia) => Math.round((Date.parse(x.d) - Date.parse(dia)) / 864e5);
+  const hora = (ms) => new Date(ms).toLocaleTimeString("pt-BR", { timeZone: FUSO, hour: "2-digit", minute: "2-digit" });
+  const quandoFoi = (d, ms) => d.slice(8) + "/" + d.slice(5, 7) + " " + hora(ms);
+
+  function todasLavagens() {
+    const lavs = [];
+    for (const [d, regs] of Object.entries((bruto && bruto.lavagens) || {}))
+      for (const r of Object.values(regs || {}))
+        if (r && r.placa && r.tipo !== "of") lavs.push({ d, ts: tsEmMs(r.ts) || 0, ch: chassi(r.placa), nome: r.nome || "", tipo: r.tipo, placa: r.placa, carro: r.carro || "", cor: r.cor || "", fora: !!r.foraListagem, subs: !!r.substituido });
+    return lavs.sort((a, b) => a.ts - b.ts);
+  }
+  // retrabalho: carro "novo" lavado mais de uma vez (mesmo final de chassi e mesmo modelo)
+  function marcarRetrabalho(lavs) {
+    const vistos = [], modelo = (x) => x.carro.toUpperCase().replace(/\s/g, "");
+    for (const x of lavs) {
+      if (x.tipo !== "novo") continue;
+      const antes = vistos.filter((v) => mesmoCarro(v.placa, x.placa) && (!modelo(v) || !modelo(x) || modelo(v) === modelo(x)));
+      if (antes.length) { x.vez = antes.length + 1; x.anterior = antes[antes.length - 1]; }
+      vistos.push(x);
+    }
+    return lavs;
+  }
+  const seloRe = (l) => l && l.vez ? `<span class="pl-selo re">↻ ${l.vez}ª LAVAGEM</span>` : "";
+  const retrabalhosDoDia = (dia) => marcarRetrabalho(todasLavagens()).filter((x) => x.vez && x.d === dia);
+
+  const nomeTipo = { novo: "Novo", teste: "Test drive", show: "Showroom" };
+  const itemLav = (x) => `<div class="item"><b>${escapar(x.placa)}</b> · ${nomeTipo[x.tipo] || escapar(x.tipo)} · ${escapar(x.carro)} ${escapar(x.cor)}<br>Lavado ${quandoFoi(x.d, x.ts)}/${x.d.slice(0, 4)} · ${escapar(x.nome)} ${seloRe(x)} ${botaoCopiar(x.carro, x.cor, x.placa, x)}</div>`;
+  function rodapeDoDia(dia, naTabela) {
+    const outros = todasLavagens().filter((x) => x.d === dia && (x.tipo === "teste" || x.tipo === "show")).map(itemLav).join("");
+    const re = retrabalhosDoDia(dia).map((x) => `<p><span class="pl-selo re">RETRABALHO</span> ${escapar(x.placa)} · ${escapar(x.carro)} · ${escapar(x.cor)} · ${hora(x.ts)} · ${escapar(x.nome)} · ${x.vez}ª lavagem (anterior: ${quandoFoi(x.anterior.d, x.anterior.ts)}, ${escapar(x.anterior.nome)}) ${botaoCopiar(x.carro, x.cor, x.placa, x)}</p>`).join("");
+    const show = Object.values((bruto.showroom || {})[dia] || {}).sort((a, b) => tsEmMs(a.ts) - tsEmMs(b.ts))
+      .map((r) => `<p>${hora(tsEmMs(r.ts))} · ${escapar(r.nome)} · ${escapar(r.detalhe || "Apenas check-in")}</p>`).join("");
+    if (naTabela) return show ? "<h3>Idas ao showroom</h3>" + show : "";
+    return (outros ? "<h3>Test drive e showroom lavados no dia</h3>" + outros : "") + (re ? "<h3>Retrabalho (carro novo lavado mais de uma vez)</h3>" + re : "") + (show ? "<h3>Idas ao showroom</h3>" + show : "");
+  }
+
+  // lavagem que resolve uma linha de planilha vinda do banco
+  function lavagemDaLinha(l, lavs, dia) {
+    return lavs.filter((x) => delta(x, dia) >= -30 && delta(x, dia) <= 15 && (!ehPlaca(l.chassi) || x.d === dia) && mesmoCarro(l.chassi, x.placa))
+      .sort((x, y) => Math.abs(delta(x, dia)) - Math.abs(delta(y, dia)) || x.ts - y.ts)[0];
+  }
+  function statusDaLinha(l, lavs, dia) {
+    const manual = ["pendente", "lavado", "substituido"].includes(l.status) ? l.status : null;
+    return manual || (lavagemDaLinha(l, lavs, dia) ? "lavado" : "pendente");
+  }
+  const atrasado = (dia) => dia < hojeOperacional();
+  function corLinha(l, lavado, lav) {
+    if (!lavado && atrasado(plhDiaSel)) return "nao";
+    if (lav && lav.subs) return "sub";
+    if (l.horario === "ADIANTADO" || (lav && lav.tipo === "novo" && lav.d < plhDiaSel)) return "adi";
+    if (lav && lav.vez) return "re";
+    const t = (l.cliente || "") + " " + (l.origem || "");
+    if ((lav && lav.tipo === "teste") || /test/i.test(t)) return "teste";
+    if ((lav && lav.tipo === "show") || /show/i.test(t)) return "show";
+    return lavado ? "ok" : "";
+  }
+  function botaoCopiar(modelo, cor, ch, lav) {
+    return `<button class="copia" data-copia="${escapar([modelo, cor, ch, hora(lav.ts), lav.nome + " ✔ LAVADO"].join("\t"))}">📋 Copiar</button>`;
+  }
+  function linhaPlanilhaHtml(l, st, fim, lav) {
+    const v = l.fundoVermelho ? " red" : "";
+    const classe = st === "lavado" ? "ok" : st === "substituido" ? "sub" : "";
+    const selo = st === "lavado" ? '<span class="pl-selo ok">✔ LAVADO</span>'
+               : st === "substituido" ? '<span class="pl-selo sub">SUBSTITUÍDO</span>'
+               : atrasado(plhDiaSel) ? '<span class="pl-selo nao">NÃO LAVADO</span>'
+               : '<span class="pl-selo">A LAVAR</span>';
+    return `
+        <tr class="${corLinha(l, st !== "pendente", lav)}">
+          <td data-l="Data" class="d${v}">${escapar(String(l.data || "").replace(/[\r\n]+/g, " "))}</td>
+          <td data-l="Horário">${escapar(l.horario || "")}</td>
+          <td data-l="Cliente" class="${v.trim()}">${escapar(l.cliente || "")}</td>
+          <td data-l="Origem">${escapar(l.origem || "")}</td>
+          <td data-l="Modelo">${escapar(l.modelo || "")}</td>
+          <td data-l="Cor">${escapar(l.cor || "")}</td>
+          <td data-l="Chassi / Placa" class="ch">${escapar(l.chassi || "")}</td>
+          ${fim ? `<td data-l="Status" class="largo">${selo}${seloRe(lav)}${lav && lav.subs ? '<span class="pl-selo sub">SUBSTITUÍDO</span>' : ""}${lav && lav.tipo === "novo" && (l.horario === "ADIANTADO" || lav.d < plhDiaSel) ? '<span class="pl-selo adi">ADIANTADO</span>' : ""}</td><td data-l="Lavado em">${lav ? quandoFoi(lav.d, lav.ts) : ""}</td><td data-l="Quem">${escapar(lav ? lav.nome : "")}</td><td data-l="" class="largo">${lav ? botaoCopiar(l.modelo, l.cor, l.chassi, lav) : ""}</td>` : ""}
+        </tr>`;
+  }
+
+  const cabecalhoPlanilha = (fim) => "<tr>" + ["DATA", "HORÁRIO", "CLIENTE", "ORIGEM", "MODELO", "COR", "CHASSI"].concat(fim ? ["STATUS", "LAVADO EM", "QUEM", "COPIAR"] : []).map((c) => `<th>${c}</th>`).join("") + "</tr>";
+
+  let plhTela = "detalhe";
+  let plhDiaSel = null;
+  let seguirHoje = true;
+  let plhMesRef = null;
+
+  let originaisDia = {};
+  function montarHistoricoPlanilhas(pl, hist) {
+    originaisDia = {};
+    for (const [d, v] of Object.entries(hist || {})) if (v && Array.isArray(v.original)) originaisDia[d] = v.original;
+    const mapa = {};
+    for (const [d, v] of Object.entries(hist || {})) {
+      if (v && Array.isArray(v.dados) && v.dados.length) mapa[d] = v.dados;
+    }
+    // a planilha "ao vivo" (/planilha) tem prioridade para o dia dela
+    if (pl && pl.dia && Array.isArray(pl.dados) && pl.dados.length) mapa[pl.dia] = pl.dados;
+    planilhasPorDia = mapa;
+  }
+
+  function plhIniciar() {
+    const b = baseOperacional();
+    plhMesRef = new Date(b.getFullYear(), b.getMonth(), 1);
+  }
+
+  function plhContar(dados, lavs, dia) {
+    let l = 0, sub = 0, p = 0;
+    dados.forEach((x) => {
+      const st = statusDaLinha(x, lavs, dia);
+      if (st === "lavado") l++; else if (st === "substituido") sub++; else p++;
+    });
+    return { l, sub, p, total: dados.length };
+  }
+
+  const botoesModo = () => `<p class="modos">${[["agora", "📋 Planilha"], ["comp", "⇆ Comparação"]].map(([m, t]) => `<button data-modo="${m}" class="${modo === m ? "on" : ""}">${t}</button>`).join("")}</p>`;
+  function abrirCalendario() {
+    seguirHoje = false; plhTela = "calendario";
+    if (plhDiaSel) { const [a, m] = plhDiaSel.split("-").map(Number); plhMesRef = new Date(a, m - 1, 1); }
+    plhDiaSel = null; plhRender();
+  }
+  function ligarDetalhe() {
+    document.querySelectorAll("[data-modo]").forEach((b) => { b.onclick = () => { modo = b.dataset.modo; plhRender(); }; });
+  }
+
+  function plhRender() {
+    const alvo = document.getElementById("plhConteudo");
+    if (!alvo) return;
+    if (!bruto) {
+      alvo.innerHTML = `<div class="cal-msg">${carregando ? "Carregando dados…" : "Os dados do painel ainda não foram carregados. Use o botão de atualizar no topo."}</div>`;
+      return;
+    }
+
+    if (seguirHoje) { plhTela = "detalhe"; plhDiaSel = hojeOperacional(); }
+    el("bHoje").className = plhTela === "detalhe" && plhDiaSel === hojeOperacional() ? "on" : "";
+    el("bCal").className = plhTela === "calendario" ? "on" : "";
+
+    // ----- Detalhe de um dia -----
+    if (plhTela === "detalhe" && plhDiaSel) {
+      const dados = planilhasPorDia[plhDiaSel] || [];
+      if (!dados.length) {
+        alvo.innerHTML = `<div class="cal-header"><h3>${fmtDataLonga(plhDiaSel)}</h3></div><div class="cal-msg">Nenhuma planilha para este dia. Envie a planilha pela página “Planilha do mês”.</div>${rodapeDoDia(plhDiaSel)}`;
+        return;
+      }
+      if (modo === "comp") return comparar(alvo, dados);
+      const lavs = marcarRetrabalho(todasLavagens()), fim = modo === "terminou", comStatus = modo !== "estava";
+      const c = plhContar(dados, lavs, plhDiaSel);
+      const seg = (n, cor) => n ? `<i style="width:${(n / c.total) * 100}%;background:${cor}"></i>` : "";
+      const itens = dados.map((x) => ({ x, lav: lavagemDaLinha(x, lavs, plhDiaSel) }));
+      if (fim) itens.sort((a, b) => (a.lav ? a.lav.ts : Infinity) - (b.lav ? b.lav.ts : Infinity));
+      let linhas = itens.map(({ x, lav }) => linhaPlanilhaHtml(x, statusDaLinha(x, lavs, plhDiaSel), comStatus, lav)).join("");
+      // lavados no dia que não estão na planilha entram no fim da tabela
+      const usadas = new Set(itens.map((i) => i.lav && i.lav.ts + i.lav.placa));
+      // lavados fora da planilha do dia: EXTRA só quando marcado "fora da listagem" no cadastro
+      let adiantados = 0;
+      linhas += lavs.filter((x) => x.d === plhDiaSel && !usadas.has(x.ts + x.placa)).map((x) => {
+        // está na planilha de um próximo dia = adiantado
+        const prox = x.tipo !== "novo" || x.fora || x.subs ? null : Object.keys(planilhasPorDia).filter((d) => d > plhDiaSel).sort()
+          .flatMap((d) => planilhasPorDia[d].map((l) => ({ d, l }))).find((p) => mesmoCarro(p.l.chassi, x.placa));
+        if (prox) adiantados++;
+        const horario = x.subs ? "SUBSTITUÍDO" : x.fora ? "EXTRA" : prox ? "ADIANTADO" : "—";
+        const cliente = prox ? `${prox.l.cliente || ""} (PARA ${prox.d.slice(8)}/${prox.d.slice(5, 7)})` : x.tipo === "teste" ? "TEST DRIVE" : x.tipo === "show" ? "SHOWROOM" : x.fora ? "FORA DA LISTAGEM" : x.subs ? "CARRO SUBSTITUÍDO" : "NOVO";
+        return linhaPlanilhaHtml({ data: plhDiaSel.split("-").reverse().join("/"), horario, cliente, origem: prox ? prox.l.origem : "", modelo: x.carro, cor: x.cor, chassi: x.placa }, "lavado", comStatus, x);
+      }).join("");
+      alvo.innerHTML = `
+        <div class="cal-tela">
+          <div class="cal-header">
+            <h3>${fmtDataLonga(plhDiaSel)}</h3>
+          </div>
+          ${botoesModo()}
+          <div class="plh-resumo">
+            <div class="plh-chip" style="--c:#7c3aed"><b>${retrabalhosDoDia(plhDiaSel).length}</b><span>Retrabalho</span></div>
+            <div class="plh-chip" style="--c:#475569"><b>${c.total}</b><span>Carros na planilha</span></div>
+            <div class="plh-chip" style="--c:#16a34a"><b>${c.l}</b><span>Lavados</span></div>
+            <div class="plh-chip" style="--c:#d97706"><b>${c.sub}</b><span>Substituídos</span></div>
+            <div class="plh-chip" style="--c:#64748b"><b>${c.p}</b><span>Pendentes</span></div>
+            <div class="plh-chip" id="chipAdi" style="--c:#0d9488"><b></b><span>Adiantados hoje</span></div>
+          </div>
+          <div class="plh-barra">${seg(c.l, "#16a34a")}${seg(c.sub, "#d97706")}${seg(c.p, "#94a3b8")}</div>
+          <div class="pl-card"><div class="pl-wrap">
+            <table class="pl-tab">
+              <thead>${cabecalhoPlanilha(comStatus)}</thead>
+              <tbody>${linhas}</tbody>
+            </table>
+          </div></div>
+          ${rodapeDoDia(plhDiaSel, true)}
+        </div>`;
+      el("chipAdi").firstElementChild.textContent = adiantados;
+      ligarDetalhe();
+      return;
+    }
+
+    // ----- Calendário do mês -----
+    const ano = plhMesRef.getFullYear();
+    const mes = plhMesRef.getMonth();
+    const nomeMes = plhMesRef.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+    const primeiroDiaMes = new Date(ano, mes, 1);
+    const ultimoDiaMes = new Date(ano, mes + 1, 0);
+    const diasDaSemana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+
+    let celulas = "";
+    const lavs = marcarRetrabalho(todasLavagens());
+    for (let i = 0; i < primeiroDiaMes.getDay(); i++) celulas += `<div></div>`;
+    for (let d = 1; d <= ultimoDiaMes.getDate(); d++) {
+      const dataIso = iso(new Date(ano, mes, d));
+      const dados = planilhasPorDia[dataIso];
+      const nRe = lavs.filter((x) => x.vez && x.d === dataIso).length;
+      const re = nRe ? `<span class="plh-re">↻ ${nRe}</span>` : "";
+      let qtd = "";
+      if (dados && dados.length) {
+        const c = plhContar(dados, lavs, dataIso);
+        qtd = `<span class="cal-qtd-carros ${c.p === 0 ? "plh-ok" : "plh-pend"}">${c.l + c.sub}/${c.total}</span>`;
+      }
+      celulas += qtd || re
+        ? `<button class="cal-btn-dia cal-tem-dados" data-dia="${dataIso}">${d}${qtd}${re}</button>`
+        : `<div class="cal-btn-dia cal-vazio">${d}</div>`;
+    }
+
+    alvo.innerHTML = `
+      <div class="cal-tela">
+        <div class="cal-header">
+          <div class="plh-nav">
+            <button type="button" class="plh-seta" id="plhAnt" aria-label="Mês anterior">‹</button>
+            <h3>${nomeMes}</h3>
+            <button type="button" class="plh-seta" id="plhProx" aria-label="Próximo mês">›</button>
+          </div>
+        </div>
+        <div class="cal-grid">
+          ${diasDaSemana.map((ds) => `<div class="cal-dia-semana">${ds}</div>`).join("")}
+          ${celulas}
+        </div>
+        <div class="plh-legenda">
+          <span><i style="background:#16a34a"></i>Tudo resolvido no dia</span>
+          <span><i style="background:#d97706"></i>Ficou pendente (resolvidos/total)</span>
+          <span><i style="background:#7c3aed"></i>↻ Retrabalho no dia</span>
+        </div>
+      </div>`;
+
+    document.getElementById("plhAnt").onclick = () => { plhMesRef = new Date(ano, mes - 1, 1); plhRender(); };
+    document.getElementById("plhProx").onclick = () => { plhMesRef = new Date(ano, mes + 1, 1); plhRender(); };
+    alvo.querySelectorAll(".cal-btn-dia.cal-tem-dados").forEach((btn) => {
+      btn.onclick = () => { plhDiaSel = btn.dataset.dia; plhTela = "detalhe"; seguirHoje = plhDiaSel === hojeOperacional(); modo = "agora"; plhRender(); };
+    });
+  }
+
+
+  // Somente leitura: lê o banco ao abrir e de novo a cada 15 s
+  let assinatura = "";
+  async function carregar() {
+    try {
+      const [lavagens, showroom, pl, hist] = await Promise.all([
+        buscar("lavagens"), buscar("showroom").catch(() => ({})), buscar("planilha"), buscar("planilhas").catch(() => ({}))
+      ]);
+      const nova = JSON.stringify([lavagens, showroom, pl, hist, hojeOperacional()]);
+      if (nova !== assinatura) {
+      assinatura = nova;
+      bruto = { lavagens: reindexar(lavagens), showroom: reindexar(showroom) };
+      montarHistoricoPlanilhas(pl, hist);
+      const rolagem = document.querySelector("#plhConteudo .pl-wrap")?.scrollLeft || 0;
+      plhRender(); renderExtras();
+      const tabela = document.querySelector("#plhConteudo .pl-wrap");
+      if (tabela) tabela.scrollLeft = rolagem;
+      }
+    } catch (e) {
+      if (!bruto) document.getElementById("plhConteudo").innerHTML = `<div class="cal-msg">${escapar(e.message)}</div>`;
+    }
+    carregando = false;
+    setTimeout(carregar, 15000);
+  }
+
+  plhIniciar();
+  plhRender();
+
+  const el = (id) => document.getElementById(id);
+  let modo = "agora", tipoBusca = "novo";
+
+  function renderExtras() {
+    el("hojeTxt").textContent = fmtDataLonga(hojeOperacional());
+    if (!bruto) return;
+    const mes = (plhDiaSel || iso(plhMesRef)).slice(0, 7);
+    const lavs = todasLavagens().filter((x) => x.d.startsWith(mes));
+    const idas = Object.entries(bruto.showroom).filter(([d]) => d.startsWith(mes)).reduce((n, [, r]) => n + Object.keys(r).length, 0);
+    el("mesTit").textContent = "Resumo de " + mes.slice(5) + "/" + mes.slice(0, 4);
+    el("mesNums").innerHTML = [[lavs.length, "Carros lavados", "#0a84ff"], [lavs.filter((x) => x.tipo === "novo").length, "Novos", "#16a34a"], [lavs.filter((x) => x.tipo === "teste").length, "Test drive", "#d97706"], [lavs.filter((x) => x.tipo === "show").length, "Carros de showroom", "#7c3aed"], [idas, "Idas ao showroom", "#e11d48"]]
+      .map(([n, t, c]) => `<div class="plh-chip" style="--c:${c}"><b>${n}</b><span>${t}</span></div>`).join("");
+    pesquisar();
+  }
+
+  // novo: 5 finais do chassi; test drive: 7 da placa; showroom: chassi (5) ou placa (7). Oficina nunca entra.
+  function pesquisar() {
+    const q = semSep(el("q").value), alvo = el("achados");
+    const pronto = tipoBusca === "novo" ? q.length === 5 : tipoBusca === "teste" ? q.length === 7 : q.length === 5 || q.length === 7;
+    if (!pronto || !bruto) { alvo.innerHTML = ""; return; }
+    const casa = (v) => q.length === 7 ? semSep(v) === q : !ehPlaca(v) && semSep(v).endsWith(q);
+    const lavs = marcarRetrabalho(todasLavagens()).filter((x) => x.tipo === tipoBusca && casa(x.placa)).reverse();
+    const prog = tipoBusca !== "novo" ? [] : Object.entries(planilhasPorDia).flatMap(([d, ls]) => ls.filter((l) => casa(l.chassi)).map((l) =>
+      `<div class="item">📋 Na planilha de ${d.split("-").reverse().join("/")} · <b>${escapar(l.chassi)}</b> · ${escapar(l.modelo)} ${escapar(l.cor)} · ${escapar(l.cliente)}</div>`));
+    alvo.innerHTML = prog.join("") + lavs.map(itemLav).join("") || '<div class="cal-msg">Nenhum carro encontrado.</div>';
+  }
+  el("q").oninput = pesquisar;
+  el("tipos").onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    tipoBusca = b.dataset.t;
+    [...el("tipos").children].forEach((x) => x.className = x === b ? "on" : "");
+    el("q").value = ""; el("q").maxLength = tipoBusca === "novo" ? 5 : 7; ajuda(); pesquisar();
+  };
+  const ajuda = () => el("q").placeholder = { novo: "5 do chassi", teste: "7 da placa", show: "Chassi ou placa" }[tipoBusca];
+
+  // ----- Comparação lado a lado -----
+  let ampliado = false;
+  function ajustarPrint() {
+    const caixa = el("print"); if (!caixa) return;
+    const t = caixa.firstElementChild;
+    t.style.zoom = 1;
+    const cabe = (caixa.clientWidth - 2) / t.offsetWidth;
+    t.style.zoom = ampliado ? Math.max(1, cabe * 1.5) : cabe;
+  }
+  addEventListener("resize", ajustarPrint);
+  function comparar(alvo, dados) {
+    const dia = plhDiaSel, orig = originaisDia[dia] || dados;
+    const lavados = marcarRetrabalho(todasLavagens()).filter((x) => x.d === dia && (x.tipo === "novo" || x.tipo === "show"));
+    const td = (l) => l.map((c) => `<td>${c}</td>`).join("");
+    const th = (l) => l.map((c) => `<th>${c}</th>`).join("");
+    const cor = (l, tipo) => { const t = (l.cliente || "") + " " + (l.origem || ""); return tipo === "teste" || /test/i.test(t) ? "teste" : tipo === "show" || /show/i.test(t) ? "show" : ""; };
+    const campos = (l) => [l.cliente, l.origem, l.modelo, l.cor, l.chassi].map(escapar);
+    const cab = ["Cliente", "Origem", "Modelo", "Cor", "Chassi / Placa"];
+    const tabela = (titulo, colunas, linhas) => `<table><thead><tr><th colspan="${colunas.length}">${titulo}</th></tr><tr>${th(colunas)}</tr></thead><tbody>${linhas}</tbody></table>`;
+    const estava = orig.map((l) => `<tr class="${cor(l)}">${td([escapar(l.horario), ...campos(l)])}</tr>`).join("");
+    const terminou = lavados.map((x) => {
+      // cliente e origem vêm da planilha do dia (a atual ou a original)
+      const l = dados.concat(orig).find((y) => mesmoCarro(y.chassi, x.placa)) || { cliente: x.tipo === "show" ? "SHOWROOM" : "", origem: "", modelo: x.carro, cor: x.cor, chassi: x.placa };
+      return `<tr class="${x.vez ? "re" : cor(l, x.tipo) || "ok"}">${td([hora(x.ts), ...campos(l), escapar(x.nome) + " " + seloRe(x)])}</tr>`;
+    }).join("");
+    const chips = [[orig.length, "Na planilha", "#64748b"], [lavados.filter((x) => x.tipo === "novo").length, "Novos lavados", "#16a34a"], [lavados.filter((x) => x.tipo === "show").length, "Showroom", "#0a84ff"], [lavados.filter((x) => x.vez).length, "Retrabalho", "#7c3aed"]];
+    alvo.innerHTML = `<div class="cal-header"><h3>${fmtDataLonga(dia)}</h3></div>${botoesModo()}
+      <div class="plh-resumo">${chips.map(([q, t, c]) => `<div class="plh-chip" style="--c:${c}"><b>${q}</b><span>${t}</span></div>`).join("")}</div>
+      <p class="plh-legenda">Toque na planilha para ampliar.</p>
+      <div class="print" id="print"><div class="lados">${tabela("COMO ESTAVA", ["Horário", ...cab], estava)}${tabela("COMO TERMINOU", ["Lavado às", ...cab, "Quem"], terminou)}</div></div>`;
+    el("print").onclick = () => { ampliado = !ampliado; ajustarPrint(); };
+    ajustarPrint();
+    ligarDetalhe();
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-copia]"); if (!b) return;
+    e.stopPropagation();
+    try { await navigator.clipboard.writeText(b.dataset.copia); }
+    catch (x) {
+      const t = document.createElement("textarea"); t.value = b.dataset.copia;
+      document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
+    }
+    b.textContent = "✔ Copiado";
+    setTimeout(() => (b.textContent = "📋 Copiar"), 1500);
+  }, true);
+  el("bHoje").onclick = () => { seguirHoje = true; modo = "agora"; plhRender(); renderExtras(); };
+  el("bCal").onclick = () => { abrirCalendario(); renderExtras(); };
+  // resumo acompanha o mês que está na tela
+  el("plhConteudo").addEventListener("click", () => setTimeout(renderExtras));
+  ajuda(); renderExtras();
+  carregar();
+</script>
+</body>
+</html>
