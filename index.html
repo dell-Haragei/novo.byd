@@ -47,10 +47,7 @@ dialog{width:min(760px,100% - 16px);max-height:90vh;border:0;border-radius:22px;
 .linha{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;background:var(--soft);border-radius:16px;padding:10px;margin-top:10px}
 .rodape{position:sticky;bottom:-16px;background:var(--panel);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:700px){main{padding:0 8px 20px}.painel{padding:14px 10px}.topo-botoes button{flex:1;padding:8px 4px}
-.pl-tab,.pl-tab tbody{display:block}.pl-tab thead{display:none}
-.pl-tab tr{display:grid;grid-template-columns:1fr 1fr;border-radius:16px;overflow:hidden;margin-bottom:10px;background:var(--soft);text-align:left}
-.pl-tab td{display:block;padding:7px 10px;min-width:0;overflow-wrap:anywhere}.pl-tab td::before{content:attr(data-l);display:block;font-size:10px;opacity:.6}
-.pl-tab td:empty{display:none}.pl-tab td.largo{grid-column:1/-1}}
+.pl-wrap .pl-tab{width:max-content;border-spacing:0 3px}.pl-tab td{padding:7px 6px;white-space:nowrap}}
 .painel{border:1px solid var(--line)}button{transition:.15s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.5}
 .modos{background:var(--soft);padding:5px;border-radius:16px;width:max-content;margin:auto}.modos button{min-width:140px;border:0}.modos button.on{background:var(--accent)}
 textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--accent);background:var(--soft);color:var(--ink);padding:10px;font:13px monospace}
@@ -68,23 +65,48 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
 .pl-tab tr.re td,.print tr.re td{background:#c4b5fd;color:#2e1065;font-weight:800}
 .copia{min-height:0;padding:3px 8px;font-size:11px;background:#0a84ff;border:0;color:#fff;white-space:nowrap}
 .pl-tab tr.adi td{background:#99f6e4;color:#134e4a}.pl-selo.adi{background:#0d9488}
+.plh-chip[data-filtro]{cursor:pointer}.plh-chip.ativo{background:var(--c)}.plh-chip.ativo b,.plh-chip.ativo span{color:#fff}
+.pl-tab tr[hidden]{display:none}
+.cal-btn-dia.cal-feriado{background:#fecaca;color:#991b1b;border-color:#dc2626;opacity:1}
+.cal-fer{font-size:9px;font-weight:800}
+header.hero{position:relative;overflow:hidden;padding-bottom:64px;background:radial-gradient(600px 260px at 15% 0,#1e90ff66,transparent),radial-gradient(500px 240px at 90% 100%,#e1003c55,transparent),linear-gradient(135deg,#03070f,#0a1f44 55%,#0b4a9e);border-radius:0 0 36px 36px}
+.hero::after{content:"";position:absolute;left:10%;right:10%;bottom:38px;height:2px;background:linear-gradient(90deg,transparent,#7dd3fc,transparent)}
+.marca{display:inline-block;font-weight:800;font-size:15px;letter-spacing:.55em;padding:6px 10px 6px 18px;border:1px solid #ffffff55;border-radius:99px;background:#ffffff14}
+.hero h1{margin-top:12px;font-size:clamp(28px,7vw,52px);text-transform:uppercase;letter-spacing:.04em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#7dd3fc,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{text-transform:capitalize;letter-spacing:.08em}
+.hero .topo-botoes button{min-width:130px;backdrop-filter:blur(8px)}
+.hero+main{position:relative}.pesquisa{border-top:4px solid var(--accent)}
+.resumo summary{cursor:pointer;text-align:center;font-weight:800;min-height:32px}.resumo[open] summary{margin-bottom:14px}
+.busca #tipoBtn{flex:none;min-width:132px;min-height:52px;color:#fff;border:0;background:#0a84ff}
+.busca #tipoBtn[data-t="teste"]{background:#b45309}.busca #tipoBtn[data-t="show"]{background:#6d28d9}.busca input{min-width:0;min-height:52px}
+.ficha{max-width:520px;margin:14px auto 0;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--sombra)}
+.ficha header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;background:linear-gradient(135deg,#0a1f44,#0b4a9e);color:#fff}
+.ficha header span{font-size:13px;opacity:.85}.ficha header>b{background:#fff;color:#0d1726;border-radius:10px;padding:6px 10px;letter-spacing:.08em;text-transform:uppercase}
+.situ{margin:0;padding:9px 14px;font-weight:800;font-size:13px;background:#fde68a;color:#78350f}.situ.ok{background:#bbf7d0;color:#14532d}
+.reg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px}
+.reg small{display:block;color:var(--mut);text-transform:uppercase;font-size:10px}.reg b{display:block;font-size:15px}
 </style>
 </head>
 <body>
-<header>
-  <h1>Preparação Novos BYD</h1><p id="hojeTxt"></p>
+<header class="hero">
+  <span class="marca">BYD</span>
+  <h1>Preparação <em>Novos</em></h1>
+  <p id="hojeTxt"></p>
   <nav class="topo-botoes">
-    <button id="bHoje">Hoje</button><button id="bCal">📅 Calendário</button>
+    <button id="bHoje">Hoje</button><button id="bCal">Calendário</button>
   </nav>
 </header>
 <main>
-  <section class="painel" id="plhConteudo"></section>
-  <section class="painel"><h2 id="mesTit">No mês</h2><div class="plh-resumo" id="mesNums"></div></section>
-  <section class="painel"><h2>🔎 Pesquisar carro</h2>
-    <div class="tipos" id="tipos"><button data-t="novo" class="on">Novo</button><button data-t="teste">Test drive</button><button data-t="show">Showroom</button></div>
-    <div class="busca"><input id="q" maxlength="5" autocomplete="off"></div>
+  <section class="painel pesquisa">
+    <h2>Pesquisar carro</h2>
+    <div class="busca"><button id="tipoBtn" title="Toque para trocar o tipo"></button><input id="q" maxlength="5" autocomplete="off"></div>
     <div id="achados"></div>
   </section>
+  <section class="painel" id="plhConteudo"></section>
+  <details class="painel resumo"><summary>Ver resumo do mês</summary>
+    <h2 id="mesTit">No mês</h2><div class="plh-resumo" id="mesNums"></div>
+  </details>
 </main>
 <script>
   const DB = "https://controle-de-lavagens-78b2e-default-rtdb.firebaseio.com";
@@ -192,7 +214,7 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
     const lavs = [];
     for (const [d, regs] of Object.entries((bruto && bruto.lavagens) || {}))
       for (const r of Object.values(regs || {}))
-        if (r && r.placa && r.tipo !== "of") lavs.push({ d, ts: tsEmMs(r.ts) || 0, ch: chassi(r.placa), nome: r.nome || "", tipo: r.tipo, placa: r.placa, carro: r.carro || "", cor: r.cor || "", fora: !!r.foraListagem, subs: !!r.substituido });
+        if (r && r.placa && r.tipo !== "of") lavs.push({ d, ts: tsEmMs(r.ts) || 0, ch: chassi(r.placa), nome: r.nome || "", tipo: r.tipo, placa: r.placa, carro: r.carro || "", cor: r.cor || "", fora: !!r.foraListagem, subs: !!r.substituido, adi: !!r.adiantado });
     return lavs.sort((a, b) => a.ts - b.ts);
   }
   // retrabalho: carro "novo" lavado mais de uma vez (mesmo final de chassi e mesmo modelo)
@@ -210,7 +232,7 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
   const retrabalhosDoDia = (dia) => marcarRetrabalho(todasLavagens()).filter((x) => x.vez && x.d === dia);
 
   const nomeTipo = { novo: "Novo", teste: "Test drive", show: "Showroom" };
-  const itemLav = (x) => `<div class="item"><b>${escapar(x.placa)}</b> · ${nomeTipo[x.tipo] || escapar(x.tipo)} · ${escapar(x.carro)} ${escapar(x.cor)}<br>Lavado ${quandoFoi(x.d, x.ts)}/${x.d.slice(0, 4)} · ${escapar(x.nome)} ${seloRe(x)} ${botaoCopiar(x.carro, x.cor, x.placa, x)}</div>`;
+  const itemLav = (x) => `<div class="item"><b>${escapar(x.placa)}</b> · ${nomeTipo[x.tipo] || escapar(x.tipo)} · ${escapar(x.carro)} ${escapar(x.cor)}<br>Lavado ${quandoFoi(x.d, x.ts)} · ${escapar(x.nome)} ${seloRe(x)} ${botaoCopiar(x.carro, x.cor, x.placa, x)}</div>`;
   function rodapeDoDia(dia, naTabela) {
     const outros = todasLavagens().filter((x) => x.d === dia && (x.tipo === "teste" || x.tipo === "show")).map(itemLav).join("");
     const re = retrabalhosDoDia(dia).map((x) => `<p><span class="pl-selo re">RETRABALHO</span> ${escapar(x.placa)} · ${escapar(x.carro)} · ${escapar(x.cor)} · ${hora(x.ts)} · ${escapar(x.nome)} · ${x.vez}ª lavagem (anterior: ${quandoFoi(x.anterior.d, x.anterior.ts)}, ${escapar(x.anterior.nome)}) ${botaoCopiar(x.carro, x.cor, x.placa, x)}</p>`).join("");
@@ -233,7 +255,7 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
   function corLinha(l, lavado, lav) {
     if (!lavado && atrasado(plhDiaSel)) return "nao";
     if (lav && lav.subs) return "sub";
-    if (l.horario === "ADIANTADO" || (lav && lav.tipo === "novo" && lav.d < plhDiaSel)) return "adi";
+    if (l.horario === "ADIANTADO" || (lav && lav.tipo === "novo" && (lav.adi || lav.d < plhDiaSel))) return "adi";
     if (lav && lav.vez) return "re";
     const t = (l.cliente || "") + " " + (l.origem || "");
     if ((lav && lav.tipo === "teste") || /test/i.test(t)) return "teste";
@@ -241,7 +263,7 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
     return lavado ? "ok" : "";
   }
   function botaoCopiar(modelo, cor, ch, lav) {
-    return `<button class="copia" data-copia="${escapar([modelo, cor, ch, hora(lav.ts), lav.nome + " ✔ LAVADO"].join("\t"))}">📋 Copiar</button>`;
+    return `<button class="copia" data-copia="${escapar([modelo, cor, ch, hora(lav.ts), lav.nome + " ✔ LAVADO"].join("\t"))}">Copiar</button>`;
   }
   function linhaPlanilhaHtml(l, st, fim, lav) {
     const v = l.fundoVermelho ? " red" : "";
@@ -251,7 +273,11 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
                : atrasado(plhDiaSel) ? '<span class="pl-selo nao">NÃO LAVADO</span>'
                : '<span class="pl-selo">A LAVAR</span>';
     return `
-        <tr class="${corLinha(l, st !== "pendente", lav)}">
+        <tr class="${corLinha(l, st !== "pendente", lav)}" data-f="${[
+          l.extra ? "" : "planilha " + st,
+          (lav && lav.vez) ? "retrabalho" : "",
+          lav && lav.subs ? "substituido" : "",
+          l.horario === "ADIANTADO" || (lav && lav.tipo === "novo" && (lav.adi || lav.d < plhDiaSel)) ? "adiantado" : ""].join(" ")}">
           <td data-l="Data" class="d${v}">${escapar(String(l.data || "").replace(/[\r\n]+/g, " "))}</td>
           <td data-l="Horário">${escapar(l.horario || "")}</td>
           <td data-l="Cliente" class="${v.trim()}">${escapar(l.cliente || "")}</td>
@@ -259,7 +285,7 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
           <td data-l="Modelo">${escapar(l.modelo || "")}</td>
           <td data-l="Cor">${escapar(l.cor || "")}</td>
           <td data-l="Chassi / Placa" class="ch">${escapar(l.chassi || "")}</td>
-          ${fim ? `<td data-l="Status" class="largo">${selo}${seloRe(lav)}${lav && lav.subs ? '<span class="pl-selo sub">SUBSTITUÍDO</span>' : ""}${lav && lav.tipo === "novo" && (l.horario === "ADIANTADO" || lav.d < plhDiaSel) ? '<span class="pl-selo adi">ADIANTADO</span>' : ""}</td><td data-l="Lavado em">${lav ? quandoFoi(lav.d, lav.ts) : ""}</td><td data-l="Quem">${escapar(lav ? lav.nome : "")}</td><td data-l="" class="largo">${lav ? botaoCopiar(l.modelo, l.cor, l.chassi, lav) : ""}</td>` : ""}
+          ${fim ? `<td data-l="Status" class="largo">${selo}${seloRe(lav)}${lav && lav.subs ? '<span class="pl-selo sub">SUBSTITUÍDO</span>' : ""}${lav && lav.tipo === "novo" && (l.horario === "ADIANTADO" || lav.adi || lav.d < plhDiaSel) ? '<span class="pl-selo adi">ADIANTADO</span>' : ""}</td><td data-l="Lavado em">${lav ? quandoFoi(lav.d, lav.ts) : ""}</td><td data-l="Quem">${escapar(lav ? lav.nome : "")}</td><td data-l="" class="largo">${lav ? botaoCopiar(l.modelo, l.cor, l.chassi, lav) : ""}</td>` : ""}
         </tr>`;
   }
 
@@ -297,11 +323,47 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
     return { l, sub, p, total: dados.length };
   }
 
-  const botoesModo = () => `<p class="modos">${[["agora", "📋 Planilha"], ["comp", "⇆ Comparação"]].map(([m, t]) => `<button data-modo="${m}" class="${modo === m ? "on" : ""}">${t}</button>`).join("")}</p>`;
+  const botoesModo = () => `<p class="modos">${[["agora", "Planilha"], ["comp", "Comparação"]].map(([m, t]) => `<button data-modo="${m}" class="${modo === m ? "on" : ""}">${t}</button>`).join("")}</p>`;
   function abrirCalendario() {
     seguirHoje = false; plhTela = "calendario";
     if (plhDiaSel) { const [a, m] = plhDiaSel.split("-").map(Number); plhMesRef = new Date(a, m - 1, 1); }
     plhDiaSel = null; plhRender();
+  }
+  let filtro = "";
+  // encolhe a planilha inteira para caber na largura da tela
+  function ajustarTabela() {
+    const t = document.querySelector(".pl-tab"); if (!t) return;
+    t.style.zoom = 1;
+    const cabe = t.parentElement.clientWidth / t.offsetWidth;
+    if (cabe < 1) t.style.zoom = cabe;
+  }
+  addEventListener("resize", ajustarTabela);
+  function aplicarFiltro() {
+    const trs = [...document.querySelectorAll("tr[data-f]")];
+    const tem = (tr, f) => tr.dataset.f.split(" ").includes(f);
+    document.querySelectorAll("[data-filtro]").forEach((c) => {
+      c.firstElementChild.textContent = trs.filter((tr) => tem(tr, c.dataset.filtro)).length;
+      c.classList.toggle("ativo", c.dataset.filtro === filtro);
+    });
+    trs.forEach((tr) => (tr.hidden = !!filtro && !tem(tr, filtro)));
+    ajustarTabela();
+  }
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-filtro]"); if (!c) return;
+    filtro = filtro === c.dataset.filtro ? "" : c.dataset.filtro;
+    aplicarFiltro();
+  });
+  function feriadosDoAno(a) {
+    // Páscoa (para Sexta-feira Santa e Corpus Christi)
+    const g = a % 19, c = Math.floor(a / 100), h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30;
+    const i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11));
+    const j = (a + Math.floor(a / 4) + i + 2 - c + Math.floor(c / 4)) % 7, p = i - j;
+    const m = 3 + Math.floor((p + 40) / 44), dp = p + 28 - 31 * Math.floor(m / 4);
+    const movel = (n) => iso(new Date(a, m - 1, dp + n)).slice(5);
+    return { "01-01": "Confraternização Universal", [movel(-2)]: "Sexta-feira Santa", "04-21": "Tiradentes", "05-01": "Dia do Trabalho",
+      [movel(60)]: "Corpus Christi", "06-29": "São Pedro", "07-28": "Adesão do Maranhão", "09-07": "Independência", "09-08": "Aniversário de São Luís",
+      "10-12": "Nossa Senhora Aparecida", "11-02": "Finados", "11-15": "Proclamação da República", "11-20": "Consciência Negra",
+      "12-08": "Nossa Senhora da Conceição", "12-25": "Natal" };
   }
   function ligarDetalhe() {
     document.querySelectorAll("[data-modo]").forEach((b) => { b.onclick = () => { modo = b.dataset.modo; plhRender(); }; });
@@ -337,14 +399,16 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
       const usadas = new Set(itens.map((i) => i.lav && i.lav.ts + i.lav.placa));
       // lavados fora da planilha do dia: EXTRA só quando marcado "fora da listagem" no cadastro
       let adiantados = 0;
-      linhas += lavs.filter((x) => x.d === plhDiaSel && !usadas.has(x.ts + x.placa)).map((x) => {
+      const proximo = (x) => x.tipo !== "novo" ? null : Object.keys(planilhasPorDia).filter((d) => d > plhDiaSel).sort()
+        .flatMap((d) => planilhasPorDia[d].map((l) => ({ d, l }))).find((p) => mesmoCarro(p.l.chassi, x.placa));
+      const naDoDia = (x) => itens.some((i) => mesmoCarro(i.x.chassi, x.placa));
+      linhas += lavs.filter((x) => x.d === plhDiaSel && !usadas.has(x.ts + x.placa) && (x.subs || x.fora || x.adi || x.vez || x.tipo === "show" || x.tipo === "teste" || (!naDoDia(x) && proximo(x)))).map((x) => {
         // está na planilha de um próximo dia = adiantado
-        const prox = x.tipo !== "novo" || x.fora || x.subs ? null : Object.keys(planilhasPorDia).filter((d) => d > plhDiaSel).sort()
-          .flatMap((d) => planilhasPorDia[d].map((l) => ({ d, l }))).find((p) => mesmoCarro(p.l.chassi, x.placa));
-        if (prox) adiantados++;
-        const horario = x.subs ? "SUBSTITUÍDO" : x.fora ? "EXTRA" : prox ? "ADIANTADO" : "—";
-        const cliente = prox ? `${prox.l.cliente || ""} (PARA ${prox.d.slice(8)}/${prox.d.slice(5, 7)})` : x.tipo === "teste" ? "TEST DRIVE" : x.tipo === "show" ? "SHOWROOM" : x.fora ? "FORA DA LISTAGEM" : x.subs ? "CARRO SUBSTITUÍDO" : "NOVO";
-        return linhaPlanilhaHtml({ data: plhDiaSel.split("-").reverse().join("/"), horario, cliente, origem: prox ? prox.l.origem : "", modelo: x.carro, cor: x.cor, chassi: x.placa }, "lavado", comStatus, x);
+        const prox = x.subs || x.fora || naDoDia(x) ? null : proximo(x);
+        if (prox || x.adi) adiantados++;
+        const horario = x.subs ? "SUBSTITUÍDO" : x.fora ? "EXTRA" : prox || x.adi ? "ADIANTADO" : "—";
+        const cliente = prox ? `${prox.l.cliente || ""} (PARA ${prox.d.slice(8)}/${prox.d.slice(5, 7)})` : x.tipo === "teste" ? "TEST DRIVE" : x.tipo === "show" ? "SHOWROOM" : x.fora ? "FORA DA LISTAGEM" : x.subs ? "CARRO SUBSTITUÍDO" : x.adi ? "ADIANTADO" : "RETRABALHO";
+        return linhaPlanilhaHtml({ data: plhDiaSel.split("-").reverse().join("/"), horario, cliente, origem: prox ? prox.l.origem : "", modelo: x.carro, cor: x.cor, chassi: x.placa, extra: true }, "lavado", comStatus, x);
       }).join("");
       alvo.innerHTML = `
         <div class="cal-tela">
@@ -353,12 +417,12 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
           </div>
           ${botoesModo()}
           <div class="plh-resumo">
-            <div class="plh-chip" style="--c:#7c3aed"><b>${retrabalhosDoDia(plhDiaSel).length}</b><span>Retrabalho</span></div>
-            <div class="plh-chip" style="--c:#475569"><b>${c.total}</b><span>Carros na planilha</span></div>
-            <div class="plh-chip" style="--c:#16a34a"><b>${c.l}</b><span>Lavados</span></div>
-            <div class="plh-chip" style="--c:#d97706"><b>${c.sub}</b><span>Substituídos</span></div>
-            <div class="plh-chip" style="--c:#64748b"><b>${c.p}</b><span>Pendentes</span></div>
-            <div class="plh-chip" id="chipAdi" style="--c:#0d9488"><b></b><span>Adiantados hoje</span></div>
+            <div role="button" tabindex="0" data-filtro="retrabalho" class="plh-chip" style="--c:#7c3aed"><b>${retrabalhosDoDia(plhDiaSel).length}</b><span>Retrabalho</span></div>
+            <div role="button" tabindex="0" data-filtro="planilha" class="plh-chip" style="--c:#475569"><b>${c.total}</b><span>Carros na planilha</span></div>
+            <div role="button" tabindex="0" data-filtro="lavado" class="plh-chip" style="--c:#16a34a"><b>${c.l}</b><span>Lavados</span></div>
+            <div role="button" tabindex="0" data-filtro="substituido" class="plh-chip" style="--c:#d97706"><b>${c.sub}</b><span>Substituídos</span></div>
+            <div role="button" tabindex="0" data-filtro="pendente" class="plh-chip" style="--c:#64748b"><b>${c.p}</b><span>Pendentes</span></div>
+            <div role="button" tabindex="0" data-filtro="adiantado" class="plh-chip" id="chipAdi" style="--c:#0d9488"><b></b><span>Adiantados</span></div>
           </div>
           <div class="plh-barra">${seg(c.l, "#16a34a")}${seg(c.sub, "#d97706")}${seg(c.p, "#94a3b8")}</div>
           <div class="pl-card"><div class="pl-wrap">
@@ -370,6 +434,7 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
           ${rodapeDoDia(plhDiaSel, true)}
         </div>`;
       el("chipAdi").firstElementChild.textContent = adiantados;
+      aplicarFiltro();
       ligarDetalhe();
       return;
     }
@@ -383,12 +448,16 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
     const diasDaSemana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
     let celulas = "";
+    const feriados = feriadosDoAno(ano);
     const lavs = marcarRetrabalho(todasLavagens());
     for (let i = 0; i < primeiroDiaMes.getDay(); i++) celulas += `<div></div>`;
     for (let d = 1; d <= ultimoDiaMes.getDate(); d++) {
       const dataIso = iso(new Date(ano, mes, d));
       const dados = planilhasPorDia[dataIso];
       const nRe = lavs.filter((x) => x.vez && x.d === dataIso).length;
+      const fer = feriados[dataIso.slice(5)];
+      const especial = fer ? " cal-feriado" : new Date(ano, mes, d).getDay() % 6 === 0 ? " cal-feriado" : "";
+      const nomeFer = fer ? `<span class="cal-fer">Feriado</span>` : "";
       const re = nRe ? `<span class="plh-re">↻ ${nRe}</span>` : "";
       let qtd = "";
       if (dados && dados.length) {
@@ -396,8 +465,8 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
         qtd = `<span class="cal-qtd-carros ${c.p === 0 ? "plh-ok" : "plh-pend"}">${c.l + c.sub}/${c.total}</span>`;
       }
       celulas += qtd || re
-        ? `<button class="cal-btn-dia cal-tem-dados" data-dia="${dataIso}">${d}${qtd}${re}</button>`
-        : `<div class="cal-btn-dia cal-vazio">${d}</div>`;
+        ? `<button class="cal-btn-dia cal-tem-dados${especial}" data-dia="${dataIso}" title="${fer || ""}">${d}${nomeFer}${qtd}${re}</button>`
+        : `<div class="cal-btn-dia cal-vazio${especial}" title="${fer || ""}">${d}${nomeFer}</div>`;
     }
 
     alvo.innerHTML = `
@@ -413,11 +482,7 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
           ${diasDaSemana.map((ds) => `<div class="cal-dia-semana">${ds}</div>`).join("")}
           ${celulas}
         </div>
-        <div class="plh-legenda">
-          <span><i style="background:#16a34a"></i>Tudo resolvido no dia</span>
-          <span><i style="background:#d97706"></i>Ficou pendente (resolvidos/total)</span>
-          <span><i style="background:#7c3aed"></i>↻ Retrabalho no dia</span>
-        </div>
+        <div class="plh-legenda">${Object.entries(feriados).filter(([k]) => Number(k.slice(0, 2)) === mes + 1).sort().map(([k, n]) => `<p><b>${k.slice(3)}/${k.slice(0, 2)}</b> ${n}</p>`).join("")}</div>
       </div>`;
 
     document.getElementById("plhAnt").onclick = () => { plhMesRef = new Date(ano, mes - 1, 1); plhRender(); };
@@ -473,22 +538,39 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
   // novo: 5 finais do chassi; test drive: 7 da placa; showroom: chassi (5) ou placa (7). Oficina nunca entra.
   function pesquisar() {
     const q = semSep(el("q").value), alvo = el("achados");
-    const pronto = tipoBusca === "novo" ? q.length === 5 : tipoBusca === "teste" ? q.length === 7 : q.length === 5 || q.length === 7;
-    if (!pronto || !bruto) { alvo.innerHTML = ""; return; }
-    const casa = (v) => q.length === 7 ? semSep(v) === q : !ehPlaca(v) && semSep(v).endsWith(q);
-    const lavs = marcarRetrabalho(todasLavagens()).filter((x) => x.tipo === tipoBusca && casa(x.placa)).reverse();
-    const prog = tipoBusca !== "novo" ? [] : Object.entries(planilhasPorDia).flatMap(([d, ls]) => ls.filter((l) => casa(l.chassi)).map((l) =>
-      `<div class="item">📋 Na planilha de ${d.split("-").reverse().join("/")} · <b>${escapar(l.chassi)}</b> · ${escapar(l.modelo)} ${escapar(l.cor)} · ${escapar(l.cliente)}</div>`));
-    alvo.innerHTML = prog.join("") + lavs.map(itemLav).join("") || '<div class="cal-msg">Nenhum carro encontrado.</div>';
+    if (q.length < 2 || !bruto) { alvo.innerHTML = q ? '<div class="cal-msg">Continue digitando…</div>' : ""; return; }
+    // acha qualquer trecho: nos 5 finais do chassi (novo) ou na placa
+    const fim = (v) => (ehPlaca(v) ? semSep(v) : semSep(v).slice(-5));
+    const casa = (v) => (tipoBusca === "show" || ehPlaca(v) === (tipoBusca === "teste")) && fim(v).includes(q);
+    const br = (d) => d.split("-").reverse().join("/");
+    const carros = new Map();
+    const carro = (v) => { const k = fim(v); if (!carros.has(k)) carros.set(k, { id: v, prog: [], lavs: [] }); return carros.get(k); };
+    if (tipoBusca === "novo") for (const [d, ls] of Object.entries(planilhasPorDia).sort().reverse())
+      ls.filter((l) => casa(l.chassi)).forEach((l) => carro(l.chassi).prog.push({ d, l }));
+    marcarRetrabalho(todasLavagens()).filter((x) => x.tipo === tipoBusca && casa(x.placa)).reverse().forEach((x) => carro(x.placa).lavs.push(x));
+    alvo.innerHTML = [...carros.values()].map((c) => {
+      const l = c.prog[0] && c.prog[0].l, u = c.lavs[0];
+      return `<article class="ficha">
+        <header><div><h3>${escapar(l ? l.modelo : u.carro)}</h3><span>${escapar(l ? l.cor : u.cor)} · ${nomeTipo[tipoBusca]}</span></div><b>${escapar(c.id)}</b></header>
+        <p class="situ ${u ? "ok" : ""}">${u ? "✔ Último banho: " + br(u.d) + " às " + hora(u.ts) : "Ainda sem lavagem registrada"}</p>
+        ${c.prog.map(({ d, l }) => `<div class="reg"><div><small>Planilha</small><b>${br(d)} · ${escapar(l.horario)}</b>${escapar(l.cliente)} ${l.origem ? "· " + escapar(l.origem) : ""}</div></div>`).join("")}
+        ${c.lavs.map((x) => `<div class="reg"><div><small>Lavagem</small><b>${br(x.d)} · ${hora(x.ts)}</b>${escapar(x.nome)} ${seloRe(x)}</div>${botaoCopiar(x.carro, x.cor, x.placa, x)}</div>`).join("")}
+      </article>`;
+    }).slice(0, 8).join("") || '<div class="cal-msg">Nenhum carro encontrado.</div>';
   }
   el("q").oninput = pesquisar;
-  el("tipos").onclick = (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    tipoBusca = b.dataset.t;
-    [...el("tipos").children].forEach((x) => x.className = x === b ? "on" : "");
-    el("q").value = ""; el("q").maxLength = tipoBusca === "novo" ? 5 : 7; ajuda(); pesquisar();
+  const tipos = { novo: ["Novo", "5 do chassi"], teste: ["Test drive", "7 da placa"], show: ["Showroom", "Chassi ou placa"] };
+  function ajuda() {
+    el("tipoBtn").textContent = tipos[tipoBusca][0] + " ⇄";
+    el("tipoBtn").dataset.t = tipoBusca;
+    el("q").placeholder = tipos[tipoBusca][1];
+    el("q").maxLength = tipoBusca === "novo" ? 5 : 7;
+  }
+  el("tipoBtn").onclick = () => {
+    const ordem = Object.keys(tipos);
+    tipoBusca = ordem[(ordem.indexOf(tipoBusca) + 1) % ordem.length];
+    el("q").value = ""; ajuda(); pesquisar(); el("q").focus();
   };
-  const ajuda = () => el("q").placeholder = { novo: "5 do chassi", teste: "7 da placa", show: "Chassi ou placa" }[tipoBusca];
 
   // ----- Comparação lado a lado -----
   let ampliado = false;
@@ -502,7 +584,8 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
   addEventListener("resize", ajustarPrint);
   function comparar(alvo, dados) {
     const dia = plhDiaSel, orig = originaisDia[dia] || dados;
-    const lavados = marcarRetrabalho(todasLavagens()).filter((x) => x.d === dia && (x.tipo === "novo" || x.tipo === "show"));
+    const lavados = marcarRetrabalho(todasLavagens()).filter((x) => x.d === dia && (x.tipo === "show" || x.tipo === "teste" || (x.tipo === "novo" && (x.vez || x.subs || x.fora || x.adi ||
+      Object.entries(planilhasPorDia).some(([d, ls]) => d >= dia && ls.concat(d === dia ? orig : []).some((l) => mesmoCarro(l.chassi, x.placa)))))));
     const td = (l) => l.map((c) => `<td>${c}</td>`).join("");
     const th = (l) => l.map((c) => `<th>${c}</th>`).join("");
     const cor = (l, tipo) => { const t = (l.cliente || "") + " " + (l.origem || ""); return tipo === "teste" || /test/i.test(t) ? "teste" : tipo === "show" || /show/i.test(t) ? "show" : ""; };
@@ -512,10 +595,10 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
     const estava = orig.map((l) => `<tr class="${cor(l)}">${td([escapar(l.horario), ...campos(l)])}</tr>`).join("");
     const terminou = lavados.map((x) => {
       // cliente e origem vêm da planilha do dia (a atual ou a original)
-      const l = dados.concat(orig).find((y) => mesmoCarro(y.chassi, x.placa)) || { cliente: x.tipo === "show" ? "SHOWROOM" : "", origem: "", modelo: x.carro, cor: x.cor, chassi: x.placa };
+      const l = dados.concat(orig).find((y) => mesmoCarro(y.chassi, x.placa)) || { cliente: x.tipo === "show" ? "SHOWROOM" : x.tipo === "teste" ? "TEST DRIVE" : x.vez ? "RETRABALHO" : "", origem: "", modelo: x.carro, cor: x.cor, chassi: x.placa };
       return `<tr class="${x.vez ? "re" : cor(l, x.tipo) || "ok"}">${td([hora(x.ts), ...campos(l), escapar(x.nome) + " " + seloRe(x)])}</tr>`;
     }).join("");
-    const chips = [[orig.length, "Na planilha", "#64748b"], [lavados.filter((x) => x.tipo === "novo").length, "Novos lavados", "#16a34a"], [lavados.filter((x) => x.tipo === "show").length, "Showroom", "#0a84ff"], [lavados.filter((x) => x.vez).length, "Retrabalho", "#7c3aed"]];
+    const chips = [[orig.length, "Na planilha", "#64748b"], [lavados.filter((x) => x.tipo === "novo").length, "Novos lavados", "#16a34a"], [lavados.filter((x) => x.tipo === "show").length, "Showroom", "#0a84ff"], [lavados.filter((x) => x.tipo === "teste").length, "Test drive", "#d97706"], [lavados.filter((x) => x.vez).length, "Retrabalho", "#7c3aed"]];
     alvo.innerHTML = `<div class="cal-header"><h3>${fmtDataLonga(dia)}</h3></div>${botoesModo()}
       <div class="plh-resumo">${chips.map(([q, t, c]) => `<div class="plh-chip" style="--c:${c}"><b>${q}</b><span>${t}</span></div>`).join("")}</div>
       <p class="plh-legenda">Toque na planilha para ampliar.</p>
@@ -533,7 +616,7 @@ textarea{width:100%;min-height:110px;border-radius:14px;border:2px dashed var(--
       document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove();
     }
     b.textContent = "✔ Copiado";
-    setTimeout(() => (b.textContent = "📋 Copiar"), 1500);
+    setTimeout(() => (b.textContent = "Copiar"), 1500);
   }, true);
   el("bHoje").onclick = () => { seguirHoje = true; modo = "agora"; plhRender(); renderExtras(); };
   el("bCal").onclick = () => { abrirCalendario(); renderExtras(); };
