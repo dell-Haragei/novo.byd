@@ -34,7 +34,7 @@ h2{font-size:17px;margin:0 0 12px;text-align:center}h3{font-size:19px;margin:0}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.cal-dia-semana{text-align:center;color:var(--mut);font-size:12px}
 .cal-btn-dia{aspect-ratio:1;min-width:0;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px}
 .cal-tem-dados{border-color:var(--accent);color:var(--accent)}.cal-vazio{opacity:.45}
-.cal-qtd-carros{font-size:10px;border-radius:99px;padding:1px 5px;color:#fff}.plh-ok{background:#16a34a}.plh-pend{background:#d97706}.plh-re{font-size:10px;color:#8b5cf6}
+.cal-qtd-carros{font-size:10px;border-radius:99px;padding:1px 5px;color:#fff}.plh-ok{background:#16a34a}.plh-pend{background:#d97706}.plh-banco{background:#0a84ff}.plh-re{font-size:10px;color:#8b5cf6}
 .plh-legenda{font-size:12px;color:var(--mut);margin-top:10px;text-align:center}
 .cal-msg{text-align:center;padding:30px 10px;color:var(--mut)}
 .plh-barra{display:flex;height:8px;border-radius:9px;overflow:hidden;background:var(--soft);margin-bottom:12px}
@@ -86,6 +86,15 @@ header.hero{position:relative;overflow:hidden;padding-bottom:64px;background:rad
 .situ{margin:0;padding:9px 14px;font-weight:800;font-size:13px;background:#fde68a;color:#78350f}.situ.ok{background:#bbf7d0;color:#14532d}
 .reg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px}
 .reg small{display:block;color:var(--mut);text-transform:uppercase;font-size:10px}.reg b{display:block;font-size:15px}
+html,body{overflow-x:clip}
+.dia-nav{flex-wrap:nowrap}.dia-nav h3{flex:1;text-align:center}
+.dia-nav button{flex:none;width:48px;height:48px;border-radius:50%;padding:0 0 4px;font-size:28px;line-height:1;color:var(--accent)}
+.dia-nav button:active{transform:scale(.9)}
+.cal-grid .cal-dia-semana{font-weight:600}
+.cal-grid .cal-tem-dados{background:#0a84ff33;border-color:#0a84ff;color:var(--ink)}
+.cal-grid .cal-vazio{opacity:.7}
+.cal-grid .cal-tem-dados.cal-feriado{background:#fecaca;color:#991b1b;border-color:#0a84ff}
+.cal-grid+.plh-legenda{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -369,6 +378,76 @@ header.hero{position:relative;overflow:hidden;padding-bottom:64px;background:rad
     document.querySelectorAll("[data-modo]").forEach((b) => { b.onclick = () => { modo = b.dataset.modo; plhRender(); }; });
   }
 
+  // só novos, showroom e test drive (oficina nunca entra)
+  const tiposDoCalendario = ["novo", "teste", "show"];
+  const lavagensDoCalendario = () => marcarRetrabalho(todasLavagens()).filter((x) => tiposDoCalendario.includes(x.tipo));
+
+  const cabecalhoDia = (dia) => `<div class="cal-header dia-nav">
+      <button type="button" data-passo="-1" aria-label="Dia anterior">‹</button>
+      <h3>${fmtDataLonga(dia)}</h3>
+      <button type="button" data-passo="1" aria-label="Próximo dia">›</button>
+    </div>`;
+
+  function passarDia(n) {
+    const [a, m, d] = plhDiaSel.split("-").map(Number);
+    plhDiaSel = iso(new Date(a, m - 1, d + n));
+    seguirHoje = plhDiaSel === hojeOperacional();
+    filtro = "";
+    plhRender();
+    const alvo = el("plhConteudo");
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      alvo.animate([{ opacity: 0, transform: `translateX(${n * 60}px)` }, { opacity: 1, transform: "none" }],
+        { duration: 350, easing: "cubic-bezier(.22,1,.36,1)" });
+  }
+
+  // dia sem planilha: mostra apenas o que está gravado no banco, sem comparação
+  function detalheSemPlanilha(alvo) {
+    const dia = plhDiaSel;
+    const lista = lavagensDoCalendario().filter((x) => x.d === dia);
+    const cab = cabecalhoDia(dia);
+    if (!lista.length) {
+      alvo.innerHTML = cab + `<div class="cal-msg">Nenhuma lavagem de novo, showroom ou test drive registrada neste dia.</div>${rodapeDoDia(dia, true)}`;
+      return;
+    }
+    // novo que aparece numa planilha dos próximos 15 dias = adiantado
+    const paraQuando = (x) => x.tipo !== "novo" ? "" : Object.keys(planilhasPorDia).sort()
+      .find((d) => d > dia && delta({ d }, dia) <= 15 && planilhasPorDia[d].some((l) => mesmoCarro(l.chassi, x.placa))) || "";
+    let adiantados = 0;
+    const linhas = lista.map((x) => {
+      const prox = x.subs || x.fora ? "" : paraQuando(x);
+      const adi = x.tipo === "novo" && (x.adi || !!prox);
+      if (adi) adiantados++;
+      const classe = x.subs ? "sub" : adi ? "adi" : x.vez ? "re" : x.tipo === "novo" ? "ok" : x.tipo;
+      const marcas = ["lavado", x.tipo, x.vez ? "retrabalho" : "", adi ? "adiantado" : ""].join(" ");
+      const selos = '<span class="pl-selo ok">✔ LAVADO</span>' + seloRe(x) +
+        (x.subs ? '<span class="pl-selo sub">SUBSTITUÍDO</span>' : "") +
+        (x.fora && x.tipo === "novo" ? '<span class="pl-selo">EXTRA</span>' : "") +
+        (adi ? `<span class="pl-selo adi">ADIANTADO${prox ? " PARA " + prox.slice(8) + "/" + prox.slice(5, 7) : ""}</span>` : "");
+      return `<tr class="${classe}" data-f="${marcas}">
+          <td>${x.ts ? hora(x.ts) : ""}</td><td>${nomeTipo[x.tipo]}</td><td>${escapar(x.carro)}</td><td>${escapar(x.cor)}</td>
+          <td>${escapar(x.placa)}</td><td>${selos}</td><td>${escapar(x.nome)}</td><td>${botaoCopiar(x.carro, x.cor, x.placa, x)}</td>
+        </tr>`;
+    }).join("");
+    const chip = (f, t, cor) => `<div role="button" tabindex="0" data-filtro="${f}" class="plh-chip" style="--c:${cor}"><b></b><span>${t}</span></div>`;
+    alvo.innerHTML = `
+      <div class="cal-tela">
+        ${cab}
+        <p class="plh-legenda">Sem planilha neste dia: lista feita com as lavagens registradas no banco.</p>
+        <div class="plh-resumo">
+          ${chip("lavado", "Lavados", "#16a34a")}${chip("novo", "Novos", "#475569")}${chip("teste", "Test drive", "#d97706")}
+          ${chip("show", "Showroom", "#0a84ff")}${chip("retrabalho", "Retrabalho", "#7c3aed")}${adiantados ? chip("adiantado", "Adiantados", "#0d9488") : ""}
+        </div>
+        <div class="pl-card"><div class="pl-wrap">
+          <table class="pl-tab">
+            <thead><tr>${["LAVADO ÀS", "TIPO", "MODELO", "COR", "CHASSI / PLACA", "STATUS", "QUEM", "COPIAR"].map((c) => `<th>${c}</th>`).join("")}</tr></thead>
+            <tbody>${linhas}</tbody>
+          </table>
+        </div></div>
+        ${rodapeDoDia(dia, true)}
+      </div>`;
+    aplicarFiltro();
+  }
+
   function plhRender() {
     const alvo = document.getElementById("plhConteudo");
     if (!alvo) return;
@@ -384,10 +463,7 @@ header.hero{position:relative;overflow:hidden;padding-bottom:64px;background:rad
     // ----- Detalhe de um dia -----
     if (plhTela === "detalhe" && plhDiaSel) {
       const dados = planilhasPorDia[plhDiaSel] || [];
-      if (!dados.length) {
-        alvo.innerHTML = `<div class="cal-header"><h3>${fmtDataLonga(plhDiaSel)}</h3></div><div class="cal-msg">Nenhuma planilha para este dia. Envie a planilha pela página “Planilha do mês”.</div>${rodapeDoDia(plhDiaSel)}`;
-        return;
-      }
+      if (!dados.length) return detalheSemPlanilha(alvo);
       if (modo === "comp") return comparar(alvo, dados);
       const lavs = marcarRetrabalho(todasLavagens()), fim = modo === "terminou", comStatus = modo !== "estava";
       const c = plhContar(dados, lavs, plhDiaSel);
@@ -412,9 +488,7 @@ header.hero{position:relative;overflow:hidden;padding-bottom:64px;background:rad
       }).join("");
       alvo.innerHTML = `
         <div class="cal-tela">
-          <div class="cal-header">
-            <h3>${fmtDataLonga(plhDiaSel)}</h3>
-          </div>
+          ${cabecalhoDia(plhDiaSel)}
           ${botoesModo()}
           <div class="plh-resumo">
             <div role="button" tabindex="0" data-filtro="retrabalho" class="plh-chip" style="--c:#7c3aed"><b>${retrabalhosDoDia(plhDiaSel).length}</b><span>Retrabalho</span></div>
@@ -450,6 +524,7 @@ header.hero{position:relative;overflow:hidden;padding-bottom:64px;background:rad
     let celulas = "";
     const feriados = feriadosDoAno(ano);
     const lavs = marcarRetrabalho(todasLavagens());
+    const doCalendario = lavs.filter((x) => tiposDoCalendario.includes(x.tipo));
     for (let i = 0; i < primeiroDiaMes.getDay(); i++) celulas += `<div></div>`;
     for (let d = 1; d <= ultimoDiaMes.getDate(); d++) {
       const dataIso = iso(new Date(ano, mes, d));
@@ -463,6 +538,9 @@ header.hero{position:relative;overflow:hidden;padding-bottom:64px;background:rad
       if (dados && dados.length) {
         const c = plhContar(dados, lavs, dataIso);
         qtd = `<span class="cal-qtd-carros ${c.p === 0 ? "plh-ok" : "plh-pend"}">${c.l + c.sub}/${c.total}</span>`;
+      } else {
+        const n = doCalendario.filter((x) => x.d === dataIso).length;
+        if (n) qtd = `<span class="cal-qtd-carros plh-banco">${n}</span>`;
       }
       celulas += qtd || re
         ? `<button class="cal-btn-dia cal-tem-dados${especial}" data-dia="${dataIso}" title="${fer || ""}">${d}${nomeFer}${qtd}${re}</button>`
@@ -488,7 +566,7 @@ header.hero{position:relative;overflow:hidden;padding-bottom:64px;background:rad
     document.getElementById("plhAnt").onclick = () => { plhMesRef = new Date(ano, mes - 1, 1); plhRender(); };
     document.getElementById("plhProx").onclick = () => { plhMesRef = new Date(ano, mes + 1, 1); plhRender(); };
     alvo.querySelectorAll(".cal-btn-dia.cal-tem-dados").forEach((btn) => {
-      btn.onclick = () => { plhDiaSel = btn.dataset.dia; plhTela = "detalhe"; seguirHoje = plhDiaSel === hojeOperacional(); modo = "agora"; plhRender(); };
+      btn.onclick = () => { plhDiaSel = btn.dataset.dia; plhTela = "detalhe"; seguirHoje = plhDiaSel === hojeOperacional(); modo = "agora"; filtro = ""; plhRender(); };
     });
   }
 
@@ -541,17 +619,17 @@ header.hero{position:relative;overflow:hidden;padding-bottom:64px;background:rad
     if (q.length < 2 || !bruto) { alvo.innerHTML = q ? '<div class="cal-msg">Continue digitando…</div>' : ""; return; }
     // acha qualquer trecho: nos 5 finais do chassi (novo) ou na placa
     const fim = (v) => (ehPlaca(v) ? semSep(v) : semSep(v).slice(-5));
-    const casa = (v) => (tipoBusca === "show" || ehPlaca(v) === (tipoBusca === "teste")) && fim(v).includes(q);
+    const casa = (v) => ehPlaca(v) === (tipoBusca === "teste") && fim(v).includes(q);
     const br = (d) => d.split("-").reverse().join("/");
     const carros = new Map();
     const carro = (v) => { const k = fim(v); if (!carros.has(k)) carros.set(k, { id: v, prog: [], lavs: [] }); return carros.get(k); };
     if (tipoBusca === "novo") for (const [d, ls] of Object.entries(planilhasPorDia).sort().reverse())
       ls.filter((l) => casa(l.chassi)).forEach((l) => carro(l.chassi).prog.push({ d, l }));
-    marcarRetrabalho(todasLavagens()).filter((x) => x.tipo === tipoBusca && casa(x.placa)).reverse().forEach((x) => carro(x.placa).lavs.push(x));
+    marcarRetrabalho(todasLavagens()).filter((x) => (x.tipo === tipoBusca || x.tipo === "show") && casa(x.placa)).reverse().forEach((x) => carro(x.placa).lavs.push(x));
     alvo.innerHTML = [...carros.values()].map((c) => {
       const l = c.prog[0] && c.prog[0].l, u = c.lavs[0];
       return `<article class="ficha">
-        <header><div><h3>${escapar(l ? l.modelo : u.carro)}</h3><span>${escapar(l ? l.cor : u.cor)} · ${nomeTipo[tipoBusca]}</span></div><b>${escapar(c.id)}</b></header>
+        <header><div><h3>${escapar(l ? l.modelo : u.carro)}</h3><span>${escapar(l ? l.cor : u.cor)} · ${[...new Set(c.lavs.map((x) => nomeTipo[x.tipo]))].join(" e ") || nomeTipo[tipoBusca]}</span></div><b>${escapar(c.id)}</b></header>
         <p class="situ ${u ? "ok" : ""}">${u ? "✔ Último banho: " + br(u.d) + " às " + hora(u.ts) : "Ainda sem lavagem registrada"}</p>
         ${c.prog.map(({ d, l }) => `<div class="reg"><div><small>Planilha</small><b>${br(d)} · ${escapar(l.horario)}</b>${escapar(l.cliente)} ${l.origem ? "· " + escapar(l.origem) : ""}</div></div>`).join("")}
         ${c.lavs.map((x) => `<div class="reg"><div><small>Lavagem</small><b>${br(x.d)} · ${hora(x.ts)}</b>${escapar(x.nome)} ${seloRe(x)}</div>${botaoCopiar(x.carro, x.cor, x.placa, x)}</div>`).join("")}
@@ -559,7 +637,7 @@ header.hero{position:relative;overflow:hidden;padding-bottom:64px;background:rad
     }).slice(0, 8).join("") || '<div class="cal-msg">Nenhum carro encontrado.</div>';
   }
   el("q").oninput = pesquisar;
-  const tipos = { novo: ["Novo", "5 do chassi"], teste: ["Test drive", "7 da placa"], show: ["Showroom", "Chassi ou placa"] };
+  const tipos = { novo: ["Novo", "5 do chassi"], teste: ["Test drive", "7 da placa"] };
   function ajuda() {
     el("tipoBtn").textContent = tipos[tipoBusca][0] + " ⇄";
     el("tipoBtn").dataset.t = tipoBusca;
@@ -599,7 +677,7 @@ header.hero{position:relative;overflow:hidden;padding-bottom:64px;background:rad
       return `<tr class="${x.vez ? "re" : cor(l, x.tipo) || "ok"}">${td([hora(x.ts), ...campos(l), escapar(x.nome) + " " + seloRe(x)])}</tr>`;
     }).join("");
     const chips = [[orig.length, "Na planilha", "#64748b"], [lavados.filter((x) => x.tipo === "novo").length, "Novos lavados", "#16a34a"], [lavados.filter((x) => x.tipo === "show").length, "Showroom", "#0a84ff"], [lavados.filter((x) => x.tipo === "teste").length, "Test drive", "#d97706"], [lavados.filter((x) => x.vez).length, "Retrabalho", "#7c3aed"]];
-    alvo.innerHTML = `<div class="cal-header"><h3>${fmtDataLonga(dia)}</h3></div>${botoesModo()}
+    alvo.innerHTML = `${cabecalhoDia(dia)}${botoesModo()}
       <div class="plh-resumo">${chips.map(([q, t, c]) => `<div class="plh-chip" style="--c:${c}"><b>${q}</b><span>${t}</span></div>`).join("")}</div>
       <p class="plh-legenda">Toque na planilha para ampliar.</p>
       <div class="print" id="print"><div class="lados">${tabela("COMO ESTAVA", ["Horário", ...cab], estava)}${tabela("COMO TERMINOU", ["Lavado às", ...cab, "Quem"], terminou)}</div></div>`;
@@ -618,12 +696,86 @@ header.hero{position:relative;overflow:hidden;padding-bottom:64px;background:rad
     b.textContent = "✔ Copiado";
     setTimeout(() => (b.textContent = "Copiar"), 1500);
   }, true);
-  el("bHoje").onclick = () => { seguirHoje = true; modo = "agora"; plhRender(); renderExtras(); };
+  el("bHoje").onclick = () => { seguirHoje = true; modo = "agora"; filtro = ""; plhRender(); renderExtras(); };
   el("bCal").onclick = () => { abrirCalendario(); renderExtras(); };
+  el("plhConteudo").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-passo]");
+    if (b) passarDia(Number(b.dataset.passo));
+  });
   // resumo acompanha o mês que está na tela
   el("plhConteudo").addEventListener("click", () => setTimeout(renderExtras));
   ajuda(); renderExtras();
   carregar();
+</script>
+<dialog id="adm">
+  <div class="cab"><div><b>Administração</b><small>Preparação Novos BYD</small></div><button id="admX" aria-label="Fechar">✕</button></div>
+  <div class="corpo">
+    <div id="login">
+      <label for="pw">Senha de acesso</label>
+      <div class="campo"><input id="pw" type="password" autocomplete="off"><button id="ver" type="button">Mostrar</button></div>
+      <button id="entrar">Entrar</button>
+      <div class="barra"><i></i></div>
+      <p id="situ" role="status"></p>
+    </div>
+    <div id="admArea" hidden><p id="sessao"></p><a href="enviar-planilha-mes.html"><b>Enviar planilha do mês</b><small>Importar o CSV para o banco de dados</small></a></div>
+  </div>
+</dialog>
+<style>
+.admbtn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:2;min-height:36px!important;font-size:13px!important}
+.hero .marca{margin-top:36px}
+#adm{width:min(420px,100% - 20px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 30px 80px #0006}
+#adm::backdrop{background:#0b1220b3;backdrop-filter:blur(6px)}
+#adm .cab{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+#adm .cab small,#admArea small{display:block;color:var(--mut);font-weight:500;font-size:12px}#admX{border:0;background:none}
+#adm .corpo{padding:20px}#login{display:grid;gap:10px}#login label{font-size:12px;font-weight:800;color:var(--mut)}
+.campo{display:flex;gap:6px}.campo input{min-width:0}
+#entrar{background:var(--ink);color:var(--panel);border:0}
+.barra{height:2px;background:var(--soft)}.barra i{display:block;height:100%;width:0;background:var(--accent);transition:width .35s}
+#situ{margin:0;min-height:18px;font-size:12px;color:var(--mut);text-align:center}#situ.erro{color:#dc2626}
+#admArea a{display:block;padding:14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink)}
+#admArea a:hover{border-color:var(--accent)}#sessao{margin:0 0 12px;font-size:12px;color:var(--mut)}
+#adm .resumo{box-shadow:none;margin-top:10px;border-radius:12px}
+</style>
+<script>
+(() => {
+  const SENHA = "byd2026"; // troque aqui a sua senha
+  const $ = (id) => document.getElementById(id);
+  const botao = document.createElement("button");
+  botao.className = "admbtn"; botao.textContent = "Admin";
+  document.querySelector("header.hero").appendChild(botao);
+  $("admArea").appendChild(document.querySelector(".resumo"));
+  let erros = 0, bloqueadoAte = 0, fila = [];
+  const passo = (ms, fn) => fila.push(setTimeout(fn, ms));
+  const situ = (texto, largura, erro) => { $("situ").textContent = texto; $("situ").className = erro ? "erro" : ""; document.querySelector(".barra i").style.width = largura + "%"; };
+  const limpar = () => { fila.forEach(clearTimeout); fila = []; $("entrar").disabled = false; };
+  botao.onclick = () => {
+    limpar(); $("login").hidden = false; $("admArea").hidden = true; $("pw").value = ""; $("pw").type = "password"; $("ver").textContent = "Mostrar"; situ("", 0);
+    $("adm").showModal();
+  };
+  $("ver").onclick = () => { const oculto = $("pw").type === "password"; $("pw").type = oculto ? "text" : "password"; $("ver").textContent = oculto ? "Ocultar" : "Mostrar"; };
+  const entrar = () => {
+    if ($("entrar").disabled || !$("pw").value) return;
+    const espera = Math.ceil((bloqueadoAte - Date.now()) / 1000);
+    if (espera > 0) return situ("Acesso bloqueado. Aguarde " + espera + " s.", 0, true);
+    $("entrar").disabled = true;
+    situ("Validando credencial…", 40);
+    passo(450, () => situ("Verificando permissões…", 75));
+    passo(900, () => {
+      $("entrar").disabled = false;
+      if ($("pw").value !== SENHA) {
+        $("pw").value = "";
+        if (++erros >= 3) { erros = 0; bloqueadoAte = Date.now() + 30000; return situ("3 tentativas incorretas. Bloqueado por 30 s.", 0, true); }
+        return situ("Senha incorreta. Tentativa " + erros + " de 3.", 0, true);
+      }
+      erros = 0; situ("", 100); $("login").hidden = true; $("admArea").hidden = false;
+      $("sessao").textContent = "Sessão iniciada em " + new Date().toLocaleString("pt-BR");
+    });
+  };
+  $("entrar").onclick = entrar;
+  $("pw").onkeydown = (e) => { if (e.key === "Enter") entrar(); };
+  $("admX").onclick = () => $("adm").close();
+  $("adm").addEventListener("close", limpar);
+})();
 </script>
 </body>
 </html>
