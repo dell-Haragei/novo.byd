@@ -95,6 +95,55 @@ html,body{overflow-x:clip}
 .cal-grid .cal-vazio{opacity:.7}
 .cal-grid .cal-tem-dados.cal-feriado{background:#fecaca;color:#991b1b;border-color:#0a84ff}
 .cal-grid+.plh-legenda{color:var(--ink)}
+.pl-tab tr td.d{background:var(--panel);color:var(--ink);vertical-align:middle;border:1px solid var(--line)}
+.pl-tab tr td.d.red{background:#e11d48;color:#fff}
+/* planilha igual à folha */
+.pl-wrap .pl-tab{border-collapse:collapse;border-spacing:0}
+.pl-tab th{background:#4f81bd;color:#000;border:1px solid #000;padding:8px 6px}
+.pl-tab td{border:1px solid #000;border-radius:0}
+.pl-tab tr.folha td:nth-child(-n+8){background:#fff;color:#000}
+.pl-tab tr td.d{border:1px solid #000}
+.pl-tab tr.folha td.d{background:#fff;color:#000}
+.pl-tab tr.folha td.cli-vermelho,.print tbody tr td.cli-vermelho{background:#da5a5a;color:#000}
+.pl-tab tr.folha td.cli-verde,.print tbody tr td.cli-verde{background:#b7e1cd;color:#000}
+.pl-tab tr.folha td.ch-vermelho,.print tbody tr td.ch-vermelho{color:#d9534f}
+.pl-tab tr.folha td.ch-verde,.print tbody tr td.ch-verde{color:#2fa845}
+.pl-tab td.riscado,.print td.riscado{text-decoration:line-through}
+.print th{background:#4f81bd;color:#000;border-color:#000}
+/* carro lavado: a linha inteira em verde-água */
+.pl-wrap .pl-tab tr.feito td:not(.d){background:#99f6e4;color:#134e4a}
+.pl-wrap .pl-tab tr.feito td.ch-vermelho{color:#c0302b}
+.pl-wrap .pl-tab tr.feito td.ch-verde{color:#15803d}
+.pl-selo.botao{border:0;cursor:pointer;font-family:inherit;min-height:0;height:auto;width:auto;padding:4px 12px;line-height:1.3}
+.pl-selo.botao:hover{filter:brightness(1.15)}
+.pl-selo.saiu{background:#c2410c}
+/* computador: painel usa a tela toda, com linhas compactas */
+@media(min-width:900px){
+  main{max-width:min(1600px,98vw)}
+  .plh-resumo{grid-template-columns:repeat(auto-fit,minmax(100px,1fr));margin:8px 0}
+  .plh-chip{padding:6px;border-radius:12px}.plh-chip b{font-size:22px}
+  .pl-wrap .pl-tab{width:100%;font-size:13px}
+  .pl-wrap .pl-tab th,.pl-wrap .pl-tab td{padding:6px 5px;white-space:nowrap}
+  .pl-wrap{max-height:82vh;overflow:auto}
+  .pl-wrap .pl-tab th{position:sticky;top:0;z-index:2}
+}
+.hero .topo-botoes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:520px;margin-left:auto;margin-right:auto;padding-left:0;padding-right:0;box-sizing:border-box}.hero .topo-botoes button{min-width:0;width:100%;margin:0;padding-left:4px;padding-right:4px}
+.reg-filtros{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.reg-filtros button{border-radius:999px;padding:9px 15px;font-weight:600}
+.reg-filtros button.on{background:#0a84ff;border-color:#0a84ff;color:#fff}
+.reg-campos{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.reg-campos label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.reg-campos input{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink)}
+.reg-dia{border:1px solid #0a84ff55;border-radius:14px;overflow:hidden;margin-bottom:10px}
+.reg-dia summary{display:flex;align-items:center;gap:8px;padding:12px;cursor:pointer;list-style:none;background:linear-gradient(135deg,#0a84ff26,#7c3aed1f);font-size:14px;font-weight:700}
+.reg-dia summary::-webkit-details-marker{display:none}
+.reg-dia summary::before{content:"›";font-size:20px;line-height:1;color:#0a84ff;transition:transform .2s}
+.reg-dia[open] summary::before{transform:rotate(90deg)}
+.reg-dia summary span{flex:1}
+.reg-dia summary b{background:#0a84ff;color:#fff;border-radius:999px;padding:2px 11px}
+.reg-dia p{display:grid;grid-template-columns:48px auto 1fr;align-items:center;gap:8px;margin:0;padding:10px 12px;border-top:1px solid var(--line);border-left:5px solid var(--c);font-size:14px;overflow-wrap:anywhere}
+.reg-dia p b{background:var(--c);color:#fff;border-radius:999px;padding:4px 12px}
+.reg-dia p span{text-align:right}
 </style>
 </head>
 <body>
@@ -103,7 +152,7 @@ html,body{overflow-x:clip}
   <h1>Preparação <em>Novos</em></h1>
   <p id="hojeTxt"></p>
   <nav class="topo-botoes">
-    <button id="bHoje">Hoje</button><button id="bCal">Calendário</button>
+    <button id="bHoje">Hoje</button><button id="bCal">Calendário</button><button id="bReg">Registros</button>
   </nav>
 </header>
 <main>
@@ -271,34 +320,69 @@ html,body{overflow-x:clip}
     if ((lav && lav.tipo === "show") || /show/i.test(t)) return "show";
     return lavado ? "ok" : "";
   }
-  function botaoCopiar(modelo, cor, ch, lav) {
-    return `<button class="copia" data-copia="${escapar([modelo, cor, ch, hora(lav.ts), lav.nome + " ✔ LAVADO"].join("\t"))}">Copiar</button>`;
+  function botaoCopiar(modelo, cor, ch, lav, agendado) {
+    // horário da planilha no começo do texto copiado
+    const inicio = /^\d{1,2}[:h]\d{2}$/.test(String(agendado || "").trim()) ? [String(agendado).trim()] : [];
+    return `<button class="copia" data-copia="${escapar(inicio.concat(lav ? [modelo, cor, ch, hora(lav.ts), lav.nome + " ✔ LAVADO"] : [modelo, cor, ch]).join("\t"))}">Copiar</button>`;
   }
+  const nomeCorFolha = (v) => { const t = String(v || "").toLowerCase(); return t.includes("verm") ? "vermelho" : t.includes("verd") ? "verde" : ""; };
+  const corCli = (l) => { const c = l.corCliente !== undefined ? nomeCorFolha(l.corCliente) : (l.fundoVermelho ? "vermelho" : ""); return c ? "cli-" + c : ""; };
+  const corCh = (l) => { const c = nomeCorFolha(l.corChassi); return (c ? "ch-" + c : "") + (l.riscado ? " riscado" : ""); };
+
+  // "não saiu" fica guardado à parte, para não se perder quando a planilha for colada de novo
+  let naoSaiu = {};
+  const chaveCarro = (ch) => String(ch || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  function botaoPendente(l) {
+    const k = chaveCarro(l.chassi), marcado = !!(naoSaiu[plhDiaSel] || {})[k];
+    const texto = marcado ? "NÃO SAIU" : atrasado(plhDiaSel) ? "NÃO LAVADO" : "PENDENTE";
+    const classe = marcado ? " saiu" : atrasado(plhDiaSel) ? " nao" : "";
+    return k ? `<button type="button" class="pl-selo botao${classe}" data-nao="${k}" title="Toque para marcar ou desmarcar Não saiu">${texto}</button>`
+             : `<span class="pl-selo${classe}">${texto}</span>`;
+  }
+  async function alternarNaoSaiu(k) {
+    const dia = plhDiaSel, doDia = (naoSaiu[dia] = naoSaiu[dia] || {}), antes = !!doDia[k];
+    const aplicar = (v) => { if (v) doDia[k] = true; else delete doDia[k]; plhRender(); };
+    aplicar(!antes);
+    try {
+      const r = await fetch(`${DB}/planilha/naoSaiu/${dia}/${k}.json`, antes ? { method: "DELETE" } : { method: "PUT", body: "true" });
+      if (!r.ok) throw new Error(r.status);
+    } catch (e) {
+      aplicar(antes);
+      alert("Não foi possível salvar no banco. Verifique a internet e tente de novo.");
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-nao]");
+    if (b) alternarNaoSaiu(b.dataset.nao);
+  });
+
+  const marcadoNaoSaiu = (l) => !!(naoSaiu[plhDiaSel] || {})[chaveCarro(l.chassi)];
   function linhaPlanilhaHtml(l, st, fim, lav) {
-    const v = l.fundoVermelho ? " red" : "";
+    // marcado como "não saiu" vale mais que o cruzamento automático
+    if (st === "lavado" && l.status !== "lavado" && !l.extra && marcadoNaoSaiu(l)) st = "pendente";
     const classe = st === "lavado" ? "ok" : st === "substituido" ? "sub" : "";
     const selo = st === "lavado" ? '<span class="pl-selo ok">✔ LAVADO</span>'
                : st === "substituido" ? '<span class="pl-selo sub">SUBSTITUÍDO</span>'
-               : atrasado(plhDiaSel) ? '<span class="pl-selo nao">NÃO LAVADO</span>'
-               : '<span class="pl-selo">A LAVAR</span>';
+               : botaoPendente(l);
     return `
-        <tr class="${corLinha(l, st !== "pendente", lav)}" data-f="${[
+        <tr class="${corLinha(l, st !== "pendente", lav)}${l.extra ? "" : " folha"}${!l.extra && st === "lavado" && !(lav && lav.vez) ? " feito" : ""}" data-f="${[
           l.extra ? "" : "planilha " + st,
           (lav && lav.vez) ? "retrabalho" : "",
           lav && lav.subs ? "substituido" : "",
           l.horario === "ADIANTADO" || (lav && lav.tipo === "novo" && (lav.adi || lav.d < plhDiaSel)) ? "adiantado" : ""].join(" ")}">
-          <td data-l="Data" class="d${v}">${escapar(String(l.data || "").replace(/[\r\n]+/g, " "))}</td>
+          <td data-l="Data" class="d">${escapar(String(l.data || "").replace(/[\r\n]+/g, " "))}</td>
           <td data-l="Horário">${escapar(l.horario || "")}</td>
-          <td data-l="Cliente" class="${v.trim()}">${escapar(l.cliente || "")}</td>
+          <td data-l="Cliente" class="${corCli(l)}">${escapar(l.cliente || "")}</td>
           <td data-l="Origem">${escapar(l.origem || "")}</td>
+          <td data-l="Vendedor">${escapar(l.vendedor || "")}</td>
           <td data-l="Modelo">${escapar(l.modelo || "")}</td>
           <td data-l="Cor">${escapar(l.cor || "")}</td>
-          <td data-l="Chassi / Placa" class="ch">${escapar(l.chassi || "")}</td>
-          ${fim ? `<td data-l="Status" class="largo">${selo}${seloRe(lav)}${lav && lav.subs ? '<span class="pl-selo sub">SUBSTITUÍDO</span>' : ""}${lav && lav.tipo === "novo" && (l.horario === "ADIANTADO" || lav.adi || lav.d < plhDiaSel) ? '<span class="pl-selo adi">ADIANTADO</span>' : ""}</td><td data-l="Lavado em">${lav ? quandoFoi(lav.d, lav.ts) : ""}</td><td data-l="Quem">${escapar(lav ? lav.nome : "")}</td><td data-l="" class="largo">${lav ? botaoCopiar(l.modelo, l.cor, l.chassi, lav) : ""}</td>` : ""}
+          <td data-l="Chassi / Placa" class="ch ${corCh(l)}">${escapar(l.chassi || "")}</td>
+          ${fim ? `<td data-l="Status" class="largo">${selo}${seloRe(lav)}${lav && lav.subs ? '<span class="pl-selo sub">SUBSTITUÍDO</span>' : ""}${lav && lav.tipo === "novo" && (l.horario === "ADIANTADO" || lav.adi || lav.d < plhDiaSel) ? '<span class="pl-selo adi">ADIANTADO</span>' : ""}</td><td data-l="Lavado em">${lav ? quandoFoi(lav.d, lav.ts) : ""}</td><td data-l="Quem">${escapar(lav ? lav.nome : "")}</td><td data-l="" class="largo">${botaoCopiar(l.modelo, l.cor, l.chassi, lav, l.horario)}</td>` : ""}
         </tr>`;
   }
 
-  const cabecalhoPlanilha = (fim) => "<tr>" + ["DATA", "HORÁRIO", "CLIENTE", "ORIGEM", "MODELO", "COR", "CHASSI"].concat(fim ? ["STATUS", "LAVADO EM", "QUEM", "COPIAR"] : []).map((c) => `<th>${c}</th>`).join("") + "</tr>";
+  const cabecalhoPlanilha = (fim) => "<tr>" + ["DATA", "HORÁRIOS", "CLIENTE", "ORIGEM", "", "MODELO", "COR", "CHASSI"].concat(fim ? ["STATUS", "LAVADO EM", "QUEM", "COPIAR"] : []).map((c) => `<th>${c}</th>`).join("") + "</tr>";
 
   let plhTela = "detalhe";
   let plhDiaSel = null;
@@ -345,8 +429,20 @@ html,body{overflow-x:clip}
     t.style.zoom = 1;
     const cabe = t.parentElement.clientWidth / t.offsetWidth;
     if (cabe < 1) t.style.zoom = cabe;
+    // as bordas não encolhem junto com o zoom: corrige a sobra
+    for (let i = 0; i < 3 && t.parentElement.scrollWidth > t.parentElement.clientWidth; i++) t.style.zoom = t.style.zoom * t.parentElement.clientWidth / t.parentElement.scrollWidth * 0.995;
   }
   addEventListener("resize", ajustarTabela);
+  // junta datas iguais e seguidas numa célula só, considerando apenas as linhas visíveis
+  function juntarDatas() {
+    let primeira = null;
+    document.querySelectorAll(".pl-tab td.d").forEach((td) => {
+      td.rowSpan = 1; td.hidden = false;
+      if (td.parentElement.hidden) return;
+      if (primeira && primeira.textContent.trim() === td.textContent.trim()) { primeira.rowSpan++; td.hidden = true; }
+      else primeira = td;
+    });
+  }
   function aplicarFiltro() {
     const trs = [...document.querySelectorAll("tr[data-f]")];
     const tem = (tr, f) => tr.dataset.f.split(" ").includes(f);
@@ -355,6 +451,7 @@ html,body{overflow-x:clip}
       c.classList.toggle("ativo", c.dataset.filtro === filtro);
     });
     trs.forEach((tr) => (tr.hidden = !!filtro && !tem(tr, filtro)));
+    juntarDatas();
     ajustarTabela();
   }
   document.addEventListener("click", (e) => {
@@ -459,6 +556,8 @@ html,body{overflow-x:clip}
     if (seguirHoje) { plhTela = "detalhe"; plhDiaSel = hojeOperacional(); }
     el("bHoje").className = plhTela === "detalhe" && plhDiaSel === hojeOperacional() ? "on" : "";
     el("bCal").className = plhTela === "calendario" ? "on" : "";
+    el("bReg").className = plhTela === "registros" ? "on" : "";
+    if (plhTela === "registros") return telaRegistros(el("plhConteudo"));
 
     // ----- Detalhe de um dia -----
     if (plhTela === "detalhe" && plhDiaSel) {
@@ -582,6 +681,7 @@ html,body{overflow-x:clip}
       if (nova !== assinatura) {
       assinatura = nova;
       bruto = { lavagens: reindexar(lavagens), showroom: reindexar(showroom) };
+      naoSaiu = (pl && pl.naoSaiu) || {};
       montarHistoricoPlanilhas(pl, hist);
       const rolagem = document.querySelector("#plhConteudo .pl-wrap")?.scrollLeft || 0;
       plhRender(); renderExtras();
@@ -670,7 +770,12 @@ html,body{overflow-x:clip}
     const campos = (l) => [l.cliente, l.origem, l.modelo, l.cor, l.chassi].map(escapar);
     const cab = ["Cliente", "Origem", "Modelo", "Cor", "Chassi / Placa"];
     const tabela = (titulo, colunas, linhas) => `<table><thead><tr><th colspan="${colunas.length}">${titulo}</th></tr><tr>${th(colunas)}</tr></thead><tbody>${linhas}</tbody></table>`;
-    const estava = orig.map((l) => `<tr class="${cor(l)}">${td([escapar(l.horario), ...campos(l)])}</tr>`).join("");
+    const textoDia = (l) => String((l && l.data) || "").replace(/\s+/g, " ").trim();
+    const estava = orig.map((l, i) => {
+      let n = 0;
+      if (!i || textoDia(orig[i - 1]) !== textoDia(l)) { n = 1; while (i + n < orig.length && textoDia(orig[i + n]) === textoDia(l)) n++; }
+      return `<tr>${n ? `<td rowspan="${n}">${escapar(textoDia(l))}</td>` : ""}${td([escapar(l.horario), escapar(l.cliente), escapar(l.origem), escapar(l.vendedor), escapar(l.modelo), escapar(l.cor)]).replace("</td><td>", `</td><td class="${corCli(l)}">`)}<td class="${corCh(l)}">${escapar(l.chassi)}</td></tr>`;
+    }).join("");
     const terminou = lavados.map((x) => {
       // cliente e origem vêm da planilha do dia (a atual ou a original)
       const l = dados.concat(orig).find((y) => mesmoCarro(y.chassi, x.placa)) || { cliente: x.tipo === "show" ? "SHOWROOM" : x.tipo === "teste" ? "TEST DRIVE" : x.vez ? "RETRABALHO" : "", origem: "", modelo: x.carro, cor: x.cor, chassi: x.placa };
@@ -680,7 +785,7 @@ html,body{overflow-x:clip}
     alvo.innerHTML = `${cabecalhoDia(dia)}${botoesModo()}
       <div class="plh-resumo">${chips.map(([q, t, c]) => `<div class="plh-chip" style="--c:${c}"><b>${q}</b><span>${t}</span></div>`).join("")}</div>
       <p class="plh-legenda">Toque na planilha para ampliar.</p>
-      <div class="print" id="print"><div class="lados">${tabela("COMO ESTAVA", ["Horário", ...cab], estava)}${tabela("COMO TERMINOU", ["Lavado às", ...cab, "Quem"], terminou)}</div></div>`;
+      <div class="print" id="print"><div class="lados">${tabela("COMO ESTAVA", ["Data", "Horários", "Cliente", "Origem", "", "Modelo", "Cor", "Chassi"], estava)}${tabela("COMO TERMINOU", ["Lavado às", ...cab, "Quem"], terminou)}</div></div>`;
     el("print").onclick = () => { ampliado = !ampliado; ajustarPrint(); };
     ajustarPrint();
     ligarDetalhe();
@@ -698,6 +803,276 @@ html,body{overflow-x:clip}
   }, true);
   el("bHoje").onclick = () => { seguirHoje = true; modo = "agora"; filtro = ""; plhRender(); renderExtras(); };
   el("bCal").onclick = () => { abrirCalendario(); renderExtras(); };
+  el("bReg").onclick = () => { plhTela = "registros"; seguirHoje = false; plhRender(); };
+
+  // ----- Registros: idas ao showroom por período e download das planilhas -----
+  const reg = { per: "mes", dia: "", mes: "", de: "", ate: "" };
+  const dataBr = (d) => d.split("-").reverse().join("/");
+
+  function intervalo() {
+    const hoje = hojeOperacional(), [a, m] = hoje.split("-").map(Number);
+    if (reg.per === "hoje") return [hoje, hoje];
+    if (reg.per === "mes") return [hoje.slice(0, 7) + "-01", hoje.slice(0, 7) + "-31"];
+    if (reg.per === "passado") { const p = iso(new Date(a, m - 2, 1)).slice(0, 7); return [p + "-01", p + "-31"]; }
+    if (reg.per === "dia") { const d = reg.dia || hoje; return [d, d]; }
+    if (reg.per === "umMes") { const x = reg.mes || hoje.slice(0, 7); return [x + "-01", x + "-31"]; }
+    if (reg.per === "periodo") { const x = reg.de || hoje, y = reg.ate || hoje; return x <= y ? [x, y] : [y, x]; }
+    return ["0000-00-00", "9999-99-99"];
+  }
+  const noPeriodo = (d) => { const [a, b] = intervalo(); return d >= a && d <= b; };
+  function idasDoPeriodo() {
+    return Object.entries((bruto && bruto.showroom) || {}).filter(([d]) => noPeriodo(d))
+      .flatMap(([d, regs]) => Object.values(regs || {}).filter(Boolean).map((r) => ({ d, ts: tsEmMs(r.ts) || 0, nome: r.nome || "", detalhe: r.detalhe || "Apenas check-in" })))
+      .sort((x, y) => y.d.localeCompare(x.d) || x.ts - y.ts);
+  }
+
+  // ----- Exportar: mesmo modelo da folha de lavagem do Painel da Lavagem -----
+  const SETOR = { novo: ["Novo", "FF1B7F4B"], of: ["Oficina", "FFB3382C"], teste: ["Test drive", "FFB86E00"], show: ["Showroom", "FF1F5FBF"], outros: ["Outros", "FF6B7280"] };
+  const brData = (d) => d.split("-").reverse().join("/");
+  const brNome = (d) => d.split("-").reverse().join("-");
+  const lavagensDe = (d) => Object.values((bruto.lavagens || {})[d] || {}).filter((r) => r && (r.placa || r.nome))
+    .sort((a, b) => (tsEmMs(a.ts) || 0) - (tsEmMs(b.ts) || 0));
+  const idasDe = (d) => Object.values((bruto.showroom || {})[d] || {}).filter(Boolean).sort((a, b) => (tsEmMs(a.ts) || 0) - (tsEmMs(b.ts) || 0));
+  const nomeDoMes = (ym) => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5)) - 1, 1).toLocaleDateString("pt-BR", { month: "long" });
+  function mesPassado() {
+    const [a, m] = hojeOperacional().split("-").map(Number);
+    return iso(new Date(a, m - 2, 1)).slice(0, 7);
+  }
+  const duracao = (ms) => {
+    const t = Math.floor(ms / 60000);
+    if (!ms || ms < 0) return "—";
+    return t < 60 ? `${t} min` : t % 60 ? `${Math.floor(t / 60)}h ${t % 60}min` : `${t / 60}h`;
+  };
+  const media = (lista) => {
+    const ts = lista.map((r) => tsEmMs(r.ts)).filter(Boolean);
+    return lista.length > 1 && ts.length ? duracao((Math.max(...ts) - Math.min(...ts)) / lista.length) : "—";
+  };
+
+  const fundo = (argb) => ({ type: "pattern", pattern: "solid", fgColor: { argb } });
+  const fino = { style: "thin", color: { argb: "FF000000" } };
+  function pintar(cel, valor, { cor = "FF000000", bg, negrito = true, tam = 12, riscado = false } = {}) {
+    cel.value = valor;
+    cel.font = { size: tam, bold: negrito, strike: riscado, color: { argb: cor } };
+    if (bg) cel.fill = fundo(bg);
+    cel.border = { top: fino, left: fino, bottom: fino, right: fino };
+    cel.alignment = { horizontal: "center", vertical: "middle" };
+  }
+  function novaAba(wb, nome, larguras, deitada) {
+    const ws = wb.addWorksheet(nome, { pageSetup: { paperSize: 9, orientation: deitada ? "landscape" : "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+      margins: { left: 0.4, right: 0.4, top: 0.6, bottom: 0.6, header: 0.3, footer: 0.3 } } });
+    ws.columns = larguras.map((width) => ({ width }));
+    return ws;
+  }
+  // linha inteira mesclada (títulos e resumos)
+  function faixa(ws, n, colunas, texto, bg) {
+    ws.mergeCells(n, 1, n, colunas);
+    ws.getRow(n).height = 22;
+    for (let c = 1; c <= colunas; c++) pintar(ws.getCell(n, c), texto, { cor: "FFFFFFFF", bg });
+  }
+  function cabecalho(ws, n, textos, bg, cor) {
+    ws.getRow(n).height = 24;
+    textos.forEach((t, i) => pintar(ws.getCell(n, i + 1), t, { cor, bg }));
+  }
+
+  function abaFolha(wb, dia) {
+    const regs = lavagensDe(dia);
+    const marcas = (r) => [r.polimento && "Polimento", r.foraListagem && "Fora da listagem", r.substituido && "Substituído"].filter(Boolean).join(", ");
+    const obs = regs.some(marcas);
+    const titulos = ["", "VEICULO", "CHASSI/PLACA", "COR", "SETOR", "LAVADOR", "HORÁRIO"].concat(obs ? ["OBSERVAÇÃO"] : []);
+    const n = titulos.length;
+    const ws = novaAba(wb, brNome(dia), [6, 24, 16, 14, 20, 22, 12].concat(obs ? [30] : []));
+    ws.mergeCells("A1:D1");
+    ws.mergeCells(1, 5, 1, n);
+    for (let c = 1; c <= n; c++) pintar(ws.getCell(1, c), c <= 4 ? "PLANILHA DE LAVAGEM" : "DATA: " + brData(dia), { cor: "FFFFFFFF", bg: "FF2B2B2B", tam: c <= 4 ? 15 : 12 });
+    ws.getRow(1).height = 30;
+    cabecalho(ws, 2, titulos, "FF2B2B2B", "FFFFFFFF");
+    const total = Math.max(15, regs.length);
+    for (let i = 0; i < total; i++) {
+      const r = regs[i], lin = 3 + i, ms = r && tsEmMs(r.ts);
+      ws.getRow(lin).height = 22;
+      const setor = r && (SETOR[r.tipo] || [r.tipo || "", null]);
+      const valores = [i + 1, r ? r.carro || "" : "", r ? String(r.placa || "") : "", r ? r.cor || "" : "", r ? setor[0] : "", r ? r.nome || "" : "", ms ? hora(ms) : ""].concat(obs ? [r ? marcas(r) : ""] : []);
+      valores.forEach((v, c) => {
+        const cel = ws.getCell(lin, c + 1);
+        if (!r || c === 0) return pintar(cel, v, { negrito: false });
+        if (c === 4) return pintar(cel, v, setor[1] ? { cor: "FFFFFFFF", bg: setor[1] } : {});
+        pintar(cel, v, { bg: "FFDCEBF5", cor: c === 2 || c === 6 || c === 7 ? "FF0B2A3F" : "FF000000" });
+      });
+      ws.getCell(lin, 3).numFmt = "@";
+    }
+
+    let lin = 3 + total;
+    faixa(ws, lin++, n, "RESUMO DOS LAVADORES", "FF2B2B2B");
+    const porNome = {};
+    regs.forEach((r) => { (porNome[r.nome || "Sem nome"] = porNome[r.nome || "Sem nome"] || []).push(r); });
+    const blocos = Object.entries(porNome).sort((a, b) => b[1].length - a[1].length)
+      .map(([nome, l]) => `${nome} · ${l.length} carro${l.length === 1 ? "" : "s"} · ${media(l)}`);
+    for (let i = 0; i < blocos.length; i += 3) faixa(ws, lin++, n, blocos.slice(i, i + 3).join("   |   "), "FF0B2A3F");
+    if (!blocos.length) faixa(ws, lin++, n, "Sem registros de lavadores neste dia.", "FF0B2A3F");
+    faixa(ws, lin, n, `TOTAL DO DIA · ${regs.length} carro${regs.length === 1 ? "" : "s"} · média geral ${media(regs)}`, "FF0B2A3F");
+  }
+
+  // planilha de entregas do dia, com as cores da folha
+  function abaEntregas(wb, dia) {
+    const dados = planilhasPorDia[dia] || [];
+    if (!dados.length) return;
+    const lavs = marcarRetrabalho(todasLavagens());
+    const ws = novaAba(wb, "Entregas " + brNome(dia).slice(0, 5), [16, 11, 28, 12, 16, 16, 12, 14, 16, 16, 22], true);
+    cabecalho(ws, 1, ["DATA", "HORÁRIOS", "CLIENTE", "ORIGEM", "VENDEDOR", "MODELO", "COR", "CHASSI", "STATUS", "LAVADO EM", "QUEM LAVOU"], "FF4F81BD", "FF000000");
+    const textoDia = (l) => String(l.data || "").replace(/\s+/g, " ").trim();
+    let inicio = 2;
+    dados.forEach((l, i) => {
+      const lin = i + 2, lav = lavagemDaLinha(l, lavs, dia), st = statusDaLinha(l, lavs, dia);
+      const saiu = l.status !== "lavado" && l.status !== "substituido" && (naoSaiu[dia] || {})[chaveCarro(l.chassi)];
+      const status = saiu ? "Não saiu" : st === "substituido" ? "Substituído" : st === "lavado" ? "Lavado" : "Pendente";
+      const linha = status === "Lavado" ? "FF99F6E4" : undefined;
+      const cli = corCli(l), ch = corCh(l);
+      ws.getRow(lin).height = 22;
+      [textoDia(l), l.horario || "", l.cliente || "", l.origem || "", l.vendedor || "", l.modelo || "", l.cor || "", String(l.chassi || ""), status,
+        lav && !saiu ? quandoFoi(lav.d, lav.ts) : "", lav && !saiu ? lav.nome : ""].forEach((v, c) => {
+        const op = { bg: c ? linha : undefined };
+        if (c === 2 && !linha && cli) op.bg = cli === "cli-verde" ? "FFB7E1CD" : "FFDA5A5A";
+        if (c === 7) { op.cor = ch.includes("ch-verde") ? "FF2FA845" : ch.includes("ch-vermelho") ? "FFC0302B" : "FF000000"; op.riscado = ch.includes("riscado"); }
+        if (c === 8 && saiu) { op.bg = "FFC2410C"; op.cor = "FFFFFFFF"; }
+        pintar(ws.getCell(lin, c + 1), v, op);
+      });
+      const proxima = dados[i + 1];
+      if (!proxima || textoDia(proxima) !== textoDia(l)) {
+        if (lin > inicio) ws.mergeCells(inicio, 1, lin, 1);
+        inicio = lin + 1;
+      }
+    });
+  }
+
+  function abaShowroom(wb, dia) {
+    const idas = idasDe(dia);
+    if (!idas.length) return;
+    const ws = novaAba(wb, "Showroom " + brNome(dia).slice(0, 5), [12, 30, 44]);
+    faixa(ws, 1, 3, "IDAS AO SHOWROOM · " + brData(dia), "FF2B2B2B");
+    cabecalho(ws, 2, ["HORÁRIO", "NOME", "DETALHE"], "FF1F5FBF", "FFFFFFFF");
+    idas.forEach((r, i) => [tsEmMs(r.ts) ? hora(tsEmMs(r.ts)) : "", r.nome || "", r.detalhe || "Apenas check-in"]
+      .forEach((v, c) => pintar(ws.getCell(3 + i, c + 1), v, { bg: "FFDCEBF5" })));
+  }
+
+  async function arquivoDoDia(dia) {
+    const wb = new ExcelJS.Workbook();
+    if (lavagensDe(dia).length) abaFolha(wb, dia);
+    abaEntregas(wb, dia);
+    abaShowroom(wb, dia);
+    return wb.xlsx.writeBuffer();
+  }
+
+  const carregarScript = (nome, src) => window[nome] ? Promise.resolve() : new Promise((ok, erro) => {
+    const sc = document.createElement("script");
+    sc.src = src; sc.onload = ok; sc.onerror = () => { sc.remove(); erro(new Error(nome)); };
+    document.head.appendChild(sc);
+  });
+
+  async function baixarDias(dias) {
+    await carregarScript("ExcelJS", "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js");
+    let blob, nome;
+    if (dias.length === 1) {
+      blob = new Blob([await arquivoDoDia(dias[0])], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      nome = "planilha-lavagem-" + brNome(dias[0]) + ".xlsx";
+    } else {
+      await carregarScript("JSZip", "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");
+      nome = "planilhas-lavagem-" + brNome(dias[0]) + "_a_" + brNome(dias[dias.length - 1]);
+      const zip = new JSZip(), pasta = zip.folder(nome);
+      for (const d of dias) pasta.file("planilha-lavagem-" + brNome(d) + ".xlsx", await arquivoDoDia(d));
+      blob = await zip.generateAsync({ type: "blob", compression: "DEFLATE" });
+      nome += ".zip";
+    }
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = nome;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+  }
+
+  // janela "Exportar planilha"
+  let expMes = "atual", expDias = new Set();
+  const janela = document.createElement("dialog");
+  janela.id = "exp";
+  document.body.appendChild(janela);
+  function diasComRegistros() {
+    const todos = new Set([...Object.keys(bruto.lavagens || {}), ...Object.keys(planilhasPorDia), ...Object.keys(bruto.showroom || {})]);
+    const prefixo = expMes === "atual" ? hojeOperacional().slice(0, 7) : expMes === "passado" ? mesPassado() : "";
+    return [...todos].filter((d) => d.startsWith(prefixo) && lavagensDe(d).length).sort().reverse();
+  }
+  function desenharJanela(aviso) {
+    const dias = diasComRegistros(), n = expDias.size, s = n === 1 ? "" : "s";
+    const rolagem = janela.querySelector(".exp-dias")?.scrollTop || 0;
+    const aba = (v, t) => `<button type="button" data-mes="${v}" class="${expMes === v ? "on" : ""}">${t}</button>`;
+    janela.innerHTML = `
+      <h3>Exportar planilha</h3><small>Modelo da folha de lavagem</small>
+      <div class="exp-abas">${aba("atual", "Este mês · " + nomeDoMes(hojeOperacional().slice(0, 7)))}${aba("passado", "Mês passado · " + nomeDoMes(mesPassado()))}${aba("todos", "Todos")}</div>
+      <p class="exp-rotulo">Dias com registros</p>
+      <div class="exp-topo"><span>${n} de ${dias.length} selecionado${s}</span><span><button type="button" data-x="todos">Selecionar todos</button><button type="button" data-x="limpar">Limpar</button></span></div>
+      <div class="exp-dias">${dias.map((d) => { const q = lavagensDe(d).length; return `<button type="button" data-d="${d}" class="${expDias.has(d) ? "on" : ""}"><b>${brData(d)}</b><small>${q} carro${q === 1 ? "" : "s"}</small></button>`; }).join("") || "<p>Nenhum dia com registros.</p>"}</div>
+      <p class="exp-info">${aviso || `<b>Selecionados:</b> ${n ? n + " dia" + s : "nenhum dia"}${n > 1 ? "<br>Baixa um arquivo .zip com uma planilha para cada dia." : ""}`}</p>
+      <div class="exp-acoes"><button type="button" data-x="fechar">Cancelar</button><button type="button" data-x="baixar" ${n ? "" : "disabled"}>Baixar</button></div>`;
+    janela.querySelector(".exp-dias").scrollTop = rolagem;
+  }
+  janela.addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const { mes, d, x } = b.dataset;
+    if (mes) { expMes = mes; expDias = new Set(); }
+    else if (d) expDias.has(d) ? expDias.delete(d) : expDias.add(d);
+    else if (x === "todos") expDias = new Set(diasComRegistros());
+    else if (x === "limpar") expDias = new Set();
+    else if (x === "fechar") return janela.close();
+    else if (x === "baixar") {
+      b.disabled = true; b.textContent = "Gerando…";
+      try { await baixarDias([...expDias].sort()); janela.close(); }
+      catch (err) { console.error(err); desenharJanela("Não foi possível gerar a planilha. Verifique a internet e tente de novo."); }
+      return;
+    }
+    desenharJanela();
+  });
+  function abrirExportar() { expMes = "atual"; expDias = new Set(); desenharJanela(); janela.showModal(); }
+  // botão no canto superior direito, ao lado do Admin
+  const botaoExportar = document.createElement("button");
+  botaoExportar.type = "button";
+  botaoExportar.className = "expbtn";
+  botaoExportar.textContent = "Exportar";
+  botaoExportar.onclick = () => bruto ? abrirExportar() : alert("Aguarde os dados carregarem.");
+  document.querySelector("header.hero").appendChild(botaoExportar);
+
+  // cada pessoa tem sempre a mesma cor
+  const coresPessoas = ["#0a84ff", "#16a34a", "#d97706", "#7c3aed", "#db2777", "#0d9488", "#dc2626", "#4f46e5"];
+  const nomesVistos = () => [...new Set(Object.values((bruto && bruto.showroom) || {}).flatMap((r) => Object.values(r || {}).map((x) => (x && x.nome) || "")))].sort();
+  const corDaPessoa = (nome) => coresPessoas[Math.max(0, nomesVistos().indexOf(nome)) % coresPessoas.length];
+  const abertos = new Set(); // dias que a pessoa abriu continuam abertos quando a tela atualiza
+  el("plhConteudo").addEventListener("toggle", (e) => {
+    const d = e.target.dataset && e.target.dataset.diaReg;
+    if (d) e.target.open ? abertos.add(d) : abertos.delete(d);
+  }, true);
+
+  function telaRegistros(alvo) {
+    if (!bruto) { alvo.innerHTML = '<div class="cal-msg">Carregando…</div>'; return; }
+    const hoje = hojeOperacional(), idas = idasDoPeriodo();
+    const opcoes = [["hoje", "Hoje"], ["mes", "Este mês"]];
+    alvo.innerHTML = `
+      <div class="cal-header"><h3>Registros</h3></div>
+      <div class="reg-filtros">${opcoes.map(([v, t]) => `<button type="button" data-per="${v}" class="${reg.per === v ? "on" : ""}">${t}</button>`).join("")}</div>
+      <h3>Idas ao showroom: ${idas.length}</h3>
+      ${idas.length ? [...new Set(idas.map((x) => x.d))].map((d) => {
+        const doDia = idas.filter((x) => x.d === d);
+        return `<details class="reg-dia" data-dia-reg="${d}" ${abertos.has(d) ? "open" : ""}><summary><span>${fmtDataLonga(d)}</span><b>${doDia.length}</b></summary>${doDia.map((x) =>
+          `<p style="--c:${corDaPessoa(x.nome)}"><time>${hora(x.ts)}</time><b>${escapar(x.nome)}</b><span>${escapar(x.detalhe)}</span></p>`).join("")}</details>`;
+      }).join("") : '<div class="cal-msg">Nenhuma ida ao showroom nesse período.</div>'}`;
+  }
+  el("plhConteudo").addEventListener("click", (e) => {
+    const p = e.target.closest("[data-per]");
+    if (p) { reg.per = p.dataset.per; plhRender(); }
+  });
+  el("plhConteudo").addEventListener("change", (e) => {
+    const c = e.target.closest("[data-reg]");
+    if (c) { reg[c.dataset.reg] = c.value; plhRender(); }
+  });
   el("plhConteudo").addEventListener("click", (e) => {
     const b = e.target.closest("[data-passo]");
     if (b) passarDia(Number(b.dataset.passo));
@@ -708,7 +1083,7 @@ html,body{overflow-x:clip}
   carregar();
 </script>
 <dialog id="adm">
-  <div class="cab"><div><b>Administração</b><small>Preparação Novos BYD</small></div><button id="admX" aria-label="Fechar">✕</button></div>
+  <div class="cab"><div><b>Ridelvan</b><small>Painel Admin</small></div><button id="admX" aria-label="Fechar">✕</button></div>
   <div class="corpo">
     <div id="login">
       <label for="pw">Senha de acesso</label>
@@ -721,6 +1096,7 @@ html,body{overflow-x:clip}
   </div>
 </dialog>
 <style>
+.expbtn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:96px;z-index:2;min-height:36px!important;font-size:13px!important;border-radius:999px;padding:0 14px;font-weight:700;background:#ffffff26;border:1px solid #ffffff55;color:#fff}
 .admbtn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:2;min-height:36px!important;font-size:13px!important}
 .hero .marca{margin-top:36px}
 #adm{width:min(420px,100% - 20px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 30px 80px #0006}
@@ -735,6 +1111,27 @@ html,body{overflow-x:clip}
 #admArea a{display:block;padding:14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink)}
 #admArea a:hover{border-color:var(--accent)}#sessao{margin:0 0 12px;font-size:12px;color:var(--mut)}
 #adm .resumo{box-shadow:none;margin-top:10px;border-radius:12px}
+/* janela "Exportar planilha" */
+#exp{width:min(560px,100% - 16px);padding:22px;overflow:auto;box-sizing:border-box}
+#exp h3{font-size:20px}#exp>small{display:block;color:var(--mut);font-size:13px;margin-bottom:14px}
+.exp-abas{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--soft);border-radius:14px;padding:4px}
+#exp .exp-abas button{border:0;background:transparent;color:var(--mut);min-height:36px;padding:6px;font-size:13px;font-weight:800}
+#exp .exp-abas button.on{background:var(--panel);color:var(--accent);box-shadow:0 1px 4px #0d172626}
+.exp-rotulo{margin:18px 0 8px;font-size:14px;font-weight:600;color:var(--mut)}
+.exp-topo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;font-weight:600;color:var(--mut)}
+.exp-topo>span:last-child{display:flex;gap:8px}
+#exp .exp-topo button{min-height:32px;border-radius:99px;padding:4px 14px;font-size:13px}
+.exp-dias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:10px;max-height:min(320px,40vh);overflow-y:auto;padding:5px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+#exp .exp-dias button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;min-height:58px;padding:8px 12px;border:2px solid var(--line);border-radius:10px}
+.exp-dias b{font-size:14px}.exp-dias small{font-size:12px;font-weight:500;color:var(--mut)}
+#exp .exp-dias button.on{border-color:var(--accent);background:var(--accent);color:#fff}.exp-dias button.on small{color:#fff}
+.exp-dias p{grid-column:1/-1;text-align:center;color:var(--mut)}
+.exp-info{margin:16px 0;padding:12px 14px;border-radius:12px;background:var(--soft);font-size:13px;color:var(--mut)}.exp-info b{color:var(--ink)}
+.exp-acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#exp .exp-acoes button{min-height:46px;border:0;background:var(--soft);font-weight:800}
+#exp .exp-acoes button[data-x=baixar]{background:var(--accent);color:#fff}
+#exp .exp-acoes button:disabled{opacity:.5;cursor:default}
+@media(max-width:420px){#exp{padding:16px}.exp-dias{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>
 (() => {
