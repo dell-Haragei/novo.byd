@@ -152,7 +152,7 @@ html,body{overflow-x:clip}
   <h1>Preparação <em>Novos</em></h1>
   <p id="hojeTxt"></p>
   <nav class="topo-botoes">
-    <button id="bHoje">Hoje</button><button id="bCal">Calendário</button><button id="bReg">Registros</button>
+    <button id="bHoje">Hoje</button><button id="bCal">Calendário</button><button id="bReg">Showroom</button>
   </nav>
 </header>
 <main>
@@ -423,15 +423,34 @@ html,body{overflow-x:clip}
     plhDiaSel = null; plhRender();
   }
   let filtro = "";
-  // encolhe a planilha inteira para caber na largura da tela
+  // planilha inteira na tela; um toque na tabela aproxima
+  let zoomPl = 1; // 1 = planilha inteira
   function ajustarTabela() {
     const t = document.querySelector(".pl-tab"); if (!t) return;
+    const caixa = t.parentElement;
     t.style.zoom = 1;
-    const cabe = t.parentElement.clientWidth / t.offsetWidth;
+    const cabe = caixa.clientWidth / t.offsetWidth;
     if (cabe < 1) t.style.zoom = cabe;
     // as bordas não encolhem junto com o zoom: corrige a sobra
-    for (let i = 0; i < 3 && t.parentElement.scrollWidth > t.parentElement.clientWidth; i++) t.style.zoom = t.style.zoom * t.parentElement.clientWidth / t.parentElement.scrollWidth * 0.995;
+    for (let i = 0; i < 3 && caixa.scrollWidth > caixa.clientWidth; i++) t.style.zoom = t.style.zoom * caixa.clientWidth / caixa.scrollWidth * 0.995;
+    t.style.zoom = (Number(t.style.zoom) || 1) * zoomPl;
+    caixa.style.overflow = "auto";
   }
+  // toque numa parte não clicável: aproxima ali; outro toque volta à planilha inteira
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest(".pl-tab");
+    if (!t || e.target.closest("button,[role=button],a,input,select,label,summary")) return;
+    const caixa = t.parentElement, antes = t.getBoundingClientRect();
+    const fx = (e.clientX - antes.left) / antes.width, fy = (e.clientY - antes.top) / antes.height;
+    zoomPl = zoomPl > 1 ? 1 : innerWidth <= 700 ? 2.5 : 1.6;
+    ajustarTabela();
+    if (zoomPl === 1) { caixa.scrollLeft = caixa.scrollTop = 0; return; }
+    let r = t.getBoundingClientRect();
+    caixa.scrollLeft += r.left + fx * r.width - e.clientX;
+    caixa.scrollTop += r.top + fy * r.height - e.clientY;
+    r = t.getBoundingClientRect();
+    scrollBy({ top: r.top + fy * r.height - e.clientY, behavior: "instant" });
+  });
   addEventListener("resize", ajustarTabela);
   // junta datas iguais e seguidas numa célula só, considerando apenas as linhas visíveis
   function juntarDatas() {
@@ -1056,7 +1075,7 @@ html,body{overflow-x:clip}
     const hoje = hojeOperacional(), idas = idasDoPeriodo();
     const opcoes = [["hoje", "Hoje"], ["mes", "Este mês"]];
     alvo.innerHTML = `
-      <div class="cal-header"><h3>Registros</h3></div>
+      <div class="cal-header"><h3>Showroom</h3></div>
       <div class="reg-filtros">${opcoes.map(([v, t]) => `<button type="button" data-per="${v}" class="${reg.per === v ? "on" : ""}">${t}</button>`).join("")}</div>
       <h3>Idas ao showroom: ${idas.length}</h3>
       ${idas.length ? [...new Set(idas.map((x) => x.d))].map((d) => {
@@ -1096,9 +1115,18 @@ html,body{overflow-x:clip}
   </div>
 </dialog>
 <style>
-.expbtn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:96px;z-index:2;min-height:36px!important;font-size:13px!important;border-radius:999px;padding:0 14px;font-weight:700;background:#ffffff26;border:1px solid #ffffff55;color:#fff}
+.expbtn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:68px;z-index:2;min-height:36px!important;font-size:13px!important;border-radius:999px;padding:0 14px;font-weight:700;background:#ffffff26;border:1px solid #ffffff55;color:#fff}
 .admbtn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:2;min-height:36px!important;font-size:13px!important}
 .hero .marca{margin-top:36px}
+.admbtn{width:44px;display:grid;place-items:center;padding:0!important;font-size:20px!important;border-radius:999px!important}
+@media(max-width:700px){
+  .hero .marca{margin-top:58px}
+  .plh-resumo{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+  .plh-chip{padding:6px 2px;border-radius:12px;border-bottom-width:3px;min-width:0}
+  .plh-chip b{font-size:20px;line-height:1.2}.plh-chip span{display:block;font-size:9px;line-height:1.2;overflow-wrap:anywhere}
+  .modos button{min-height:36px}
+  .dia-nav button{width:38px;height:38px;font-size:22px}.dia-nav h3{font-size:16px}
+}
 #adm{width:min(420px,100% - 20px);padding:0;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 30px 80px #0006}
 #adm::backdrop{background:#0b1220b3;backdrop-filter:blur(6px)}
 #adm .cab{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
@@ -1138,7 +1166,7 @@ html,body{overflow-x:clip}
   const SENHA = "byd2026"; // troque aqui a sua senha
   const $ = (id) => document.getElementById(id);
   const botao = document.createElement("button");
-  botao.className = "admbtn"; botao.textContent = "Admin";
+  botao.className = "admbtn"; botao.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>'; botao.title = "Admin"; botao.setAttribute("aria-label", "Admin");
   document.querySelector("header.hero").appendChild(botao);
   $("admArea").appendChild(document.querySelector(".resumo"));
   let erros = 0, bloqueadoAte = 0, fila = [];
