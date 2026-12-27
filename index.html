@@ -1118,6 +1118,8 @@ html,body{overflow-x:clip}
 .expbtn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:68px;z-index:2;min-height:36px!important;font-size:13px!important;border-radius:999px;padding:0 14px;font-weight:700;background:#ffffff26;border:1px solid #ffffff55;color:#fff}
 .admbtn{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:2;min-height:36px!important;font-size:13px!important}
 .hero .marca{margin-top:36px}
+/* rodapé: deixa subir a planilha até o meio/topo da tela */
+@media(max-width:900px){main:has(.pl-tab,.print){padding-bottom:calc(65vh + env(safe-area-inset-bottom,0px))}}
 .admbtn{width:44px;display:grid;place-items:center;padding:0!important;font-size:20px!important;border-radius:999px!important}
 @media(max-width:700px){
   .hero .marca{margin-top:58px}
